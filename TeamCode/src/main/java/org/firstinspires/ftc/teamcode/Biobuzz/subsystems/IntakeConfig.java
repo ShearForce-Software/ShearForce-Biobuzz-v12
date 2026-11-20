@@ -18,7 +18,7 @@ public class IntakeConfig {
     public static boolean INTAKE_MOTOR_REVERSED = true;
 
     // De-pollinator Servo Position Constants
-    public static double DEPOLLINATOR_SERVO_UP = 0.5; //TODO - test and determine these values, setting around the middle to minimize safety concerns
+    public static double DEPOLLINATOR_SERVO_UP = 0.55; //TODO - test and determine these values, setting around the middle to minimize safety concerns
     public static double DEPOLLINATOR_SERVO_DOWN = 0.0;
 
     // Private constructor prevents instantiation

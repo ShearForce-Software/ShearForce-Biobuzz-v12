@@ -11,8 +11,9 @@ This file tracks the upcoming software tasks.
 - [✅] **Move Color sensor logic to separate thread to minimize latency**
 - [✅] **Reduce latency of telemetry messages by slowing them down**
 - [✅] Update names of existing Auto routes to show color, plan set (1,2, or 3), and start position
-- [ ] **Test BiobuzzTeleOp for Robot Centric manual drive controls for > 4 minutes**
-- [ ] Test BiobuzzTeleOp for Field Centric manual drive controls for > 4 minutes
+- [✅] **Test BiobuzzTeleOp for Robot Centric manual drive controls for > 4 minutes**
+- [✅] Test BiobuzzTeleOp for Field Centric manual drive controls for > 4 minutes
+- [ ] Fix field centric. Heading is backwards
 - [ ] Save all autonomous routes in turtle format
 - [ ] **Create and Verify MVP parking route for all 4 positions**
 - [ ] Test and verify teleOp knows the correct alliance after autonomous
@@ -36,7 +37,7 @@ This file tracks the upcoming software tasks.
 - [ ] **Intake Subsystem (and De-Pollinator)**
   - [✅] Test depollinator control, determine optimum up/down values for servo
   - [✅] Verify ramp sensors working to detect presence of a ball (nectar or pollen)
-  - [ ] **Verify ramp sensors working to detect difference between Nectar versus Pollen**
+  - [ ] **Fix red nectar detection**
   - [ ] **Add support and logic for **NEW** intake gate servos (logic should be in a new intakeSubsystem.Update() method)**
     - Servos are already defined in the config file as: "gateBackServo" and "gateFrontServo"
     - if front-ramp ball detected and < 4 balls in transfer
@@ -47,7 +48,7 @@ This file tracks the upcoming software tasks.
       - else if wrong color then eject intake and close both gates
     - else if front-ramp ball detected OR back-ramp ball detected AND 4 balls already in transfer
       - then eject intake, close both gates
-   - [ ] Update the de-pollinator up position to be tighter to the chassis
+   - [✅] Update the de-pollinator up position to be tighter to the chassis
    - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
 - [ ] **Transfer Subsystem**
   - [✅] Update color sensor logic to not update while the transfer subsystem is running (stop false arm detects)

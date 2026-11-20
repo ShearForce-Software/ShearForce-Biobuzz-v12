@@ -225,6 +225,14 @@ public class BiobuzzTeleOp extends OpMode {
             }
         }
 
+        if (gamepad1.squareWasPressed() && gamepad1.options) {
+            if (MatchConfig.allianceColor == MatchConfig.AllianceColor.RED) {
+                MatchConfig.allianceColor = MatchConfig.AllianceColor.BLUE;
+            } else {
+                MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
+            }
+        }
+
         // =========================================================================
         // GAMEPAD 2: OPERATOR MECHANISM CONTROLS
         // =========================================================================
