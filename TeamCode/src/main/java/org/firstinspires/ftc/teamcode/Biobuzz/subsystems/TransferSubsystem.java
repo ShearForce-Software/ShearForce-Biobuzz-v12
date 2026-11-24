@@ -13,7 +13,9 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
@@ -24,6 +26,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
  * - REV Through Bore Encoder (read via DcMotorEx port) to track rotation, position, and velocity
  * - Centralized UpdateColorSensors() procedure querying all 7 physical color sensors (5 transfer + 2 intake ramp)
  *   and caching values in local member variables to eliminate redundant hardware I2C calls.
+ * - Software PIDF velocity control (Forward Shooting Mode), predictive deceleration / indexing (Reverse Intake Mode),
+ *   and closed-loop position PIDF targeting to run exact tick/slot increments.
  */
 public class TransferSubsystem {
 
@@ -50,6 +54,14 @@ public class TransferSubsystem {
         }
     }
 
+    public enum TransferControlState {
+        IDLE,
+        MANUAL,
+        VELOCITY_CONTROL,  // High-speed forward shooting PIDF
+        PREDICTIVE_INTAKE,  // Predictive reverse indexing for empty slot
+        POSITION_PIDF      // Closed-loop PIDF positioning to exact target ticks/slots
+    }
+
     // Sensor Index Constants (0 to 4: Transfer, 5 to 6: Intake Ramp)
     public static final int SENSOR_TOP = 0;
     public static final int SENSOR_LEFT = 1;
@@ -61,6 +73,9 @@ public class TransferSubsystem {
     public static final int SENSOR_COUNT = 7;
 
     private final CRServo transferServo;
+
+    private final Servo frontGateServo;
+    private final Servo backGateServo;
     private final DcMotorEx encoderMotor;
 
     // Physical hardware sensors (queried ONLY in UpdateColorSensors)
@@ -86,9 +101,33 @@ public class TransferSubsystem {
     private boolean advanceForward = true;
     private double targetEncoderTicks = 0.0;
 
-    public TransferSubsystem(HardwareMap hardwareMap) {
+    // Software PIDF Controller State
+    private TransferControlState controlState = TransferControlState.IDLE;
+    private double targetVelocityTicksPerSec = 0.0;
+    private double targetPositionTicks = 0.0;
+    private double velIntegralSum = 0.0;
+    private double lastVelError = 0.0;
+    private double posIntegralSum = 0.0;
+    private double lastPosError = 0.0;
+    private final ElapsedTime pidTimer = new ElapsedTime();
+
+    private final IntakeSubsystem intake;
+
+    // Background Color Sensor Thread
+    private Thread colorSensorThread = null;
+    private volatile boolean colorSensorThreadRunning = false;
+
+    public TransferSubsystem(HardwareMap hardwareMap, IntakeSubsystem intakeSubsystem) {
+        intake = intakeSubsystem;
+
         // Continuous Rotation Servo
         transferServo = hardwareMap.get(CRServo.class, TransferConfig.SERVO_NAME);
+
+        // Position Servo for Front Gate
+        frontGateServo = hardwareMap.get(Servo.class, TransferConfig.FRONT_GATE_SERVO);
+
+        // Position Servo for Back Gate
+        backGateServo = hardwareMap.get(Servo.class, TransferConfig.BACK_GATE_SERVO);
 
         // REV Through Bore Encoder plugged into a Control/Expansion Hub motor encoder port
         encoderMotor = hardwareMap.get(DcMotorEx.class, TransferConfig.ENCODER_NAME);
@@ -136,11 +175,168 @@ public class TransferSubsystem {
     }
 
     /**
+     * Call inside your OpMode loop to monitor sensors, PIDF calculations, and slot advancement.
+     */
+    public void update() {
+        //UpdateColorSensors();
+        updateAutoTransferLogic();
+
+        updateRamp();
+
+        updateTransferPositionAndVelocity();
+
+    }
+    private void updateRamp() {
+        if (isRampFrontBallPresent() && getBallCount() < 4) {
+            openFrontGate();
+            closeBackGate();
+        } else if (isRampBackBallPresent() && getBallCount() < 4) {
+            openBackGate();
+            closeFrontGate();
+        } else if ((isRampFrontBallPresent() || isRampBackBallPresent()) && isFull()) {
+            closeFrontGate();
+            closeBackGate();
+            if (intake != null) {
+                intake.reverse();
+            }
+        } else {
+            closeFrontGate();
+            closeBackGate();
+        }
+    }
+
+    private void updateAutoTransferLogic() {
+        // if Auto Transfer Logic enabled (non-blocking) (toggle on/off by using SHARE + TRIANGLE)
+        if (TransferConfig.AUTO_TRANSFER) {
+            // if intake is turned on (bringing in new balls)
+            if (intake.getVelocity() > 0) {
+                // if transfer is not already in progress
+                if (!IsBusy()) {
+                    // if a ball is in the bottom slot
+                    if (isSlotOccupied(SENSOR_BOTTOM_FRONT) || isSlotOccupied(SENSOR_BOTTOM_BACK)) {
+                        // if intake is already full then we are controlling too many balls!!!
+                        if (isFull()) {
+                            StowBalls();
+                            // spit out any extra balls
+                            intake.reverse();
+                        } else {
+                            Load1Ball();
+                        }
+                    } else if (isFull()) {
+                        StowBalls();
+                        // spit out anything else not being detected yet
+                        intake.reverse();
+                    }
+                }
+                // else if out-taking and velocity has reached at least 80% of target velocity and no more extra balls are being detected
+            } else if ((intake.getVelocity() < -intake.targetVelocityTicks * 0.8) &&
+                    !(isRampFrontBallPresent() || isRampBackBallPresent())) {
+                // assume it is safe to turn off the intake subsystem
+                intake.turnOff();
+             }
+        }
+    }
+
+    private void updateTransferPositionAndVelocity() {
+
+        double dt = pidTimer.seconds();
+        pidTimer.reset();
+        if (dt <= 0 || dt > 0.1) dt = 0.005;
+
+        double currentTicks = getRawTicks();
+        double currentVelocity = getVelocityTicksPerSec();
+
+        switch (controlState) {
+            case VELOCITY_CONTROL: {
+                double velError = targetVelocityTicksPerSec - currentVelocity;
+                velIntegralSum += velError * dt;
+                double velDerivative = (velError - lastVelError) / dt;
+                lastVelError = velError;
+
+                double fTerm = TransferConfig.VELOCITY_F * targetVelocityTicksPerSec;
+                double pTerm = TransferConfig.VELOCITY_P * velError;
+                double iTerm = TransferConfig.VELOCITY_I * velIntegralSum;
+                double dTerm = TransferConfig.VELOCITY_D * velDerivative;
+
+                double outputPower = fTerm + pTerm + iTerm + dTerm;
+                setPower(Range.clip(outputPower, -1.0, 1.0));
+                break;
+            }
+
+            case POSITION_PIDF: {
+                double posError = targetPositionTicks - currentTicks;
+                posIntegralSum += posError * dt;
+                if (Math.abs(posError) < 15.0) posIntegralSum = 0.0; // Anti-windup clamping
+                lastPosError = posError;
+
+                double pTerm = TransferConfig.POSITION_P * posError;
+                double iTerm = TransferConfig.POSITION_I * posIntegralSum;
+                // Use direct encoder velocity for smooth derivative damping
+                // This acts as an active magnetic brake that scales with how fast the transfer disc is spinning,
+                // eliminating overshoot regardless of ball load
+                double dTerm = -TransferConfig.POSITION_D * currentVelocity;
+                // Static friction feedforward offset (kF)
+                // this value is used to overcome CR Servo breakaway static friction
+                double fTerm = Math.signum(posError) * TransferConfig.POSITION_F;
+
+                double outputPower = pTerm + iTerm + dTerm + fTerm;
+                outputPower = Range.clip(outputPower, -1.0, 1.0);
+
+                // Dual settling condition (Position error <= 25.0 ticks AND velocity <= 50.0 ticks/sec)
+                // this logic requires the target disc to be within target tolerance AND moving slowly before declaring completion
+                if (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 50.0) {
+                    stop();
+                    controlState = TransferControlState.IDLE;
+                } else {
+                    setPower(outputPower);
+                }
+                break;
+            }
+
+            case PREDICTIVE_INTAKE: {
+                double remainingTicks = targetPositionTicks - currentTicks;
+                double stoppingDistanceTicks = (currentVelocity * currentVelocity) / (2.0 * TransferConfig.MAX_DECEL_TICKS_PER_SEC2);
+
+                // Dual settling condition (Position error <= 25.0 ticks AND velocity <= 50.0 ticks/sec)
+                // this logic requires the target disc to be within target tolerance AND moving slowly before declaring completion
+                if (Math.abs(remainingTicks) <= 25.0 && Math.abs(currentVelocity) <= 50.0) {
+                    stop();
+                    controlState = TransferControlState.IDLE;
+                } else if (Math.abs(remainingTicks) <= Math.abs(stoppingDistanceTicks)) {
+                    double posError = targetPositionTicks - currentTicks;
+                    posIntegralSum += posError * dt;
+                    if (Math.abs(posError) < 15.0) posIntegralSum = 0.0;
+                    lastPosError = posError;
+
+                    double pTerm = TransferConfig.POSITION_P * posError;
+                    double iTerm = TransferConfig.POSITION_I * posIntegralSum;
+                    double dTerm = -TransferConfig.POSITION_D * currentVelocity;
+                    double fTerm = Math.signum(posError) * TransferConfig.POSITION_F;
+
+                    double outputPower = pTerm + iTerm + dTerm + fTerm;
+                    setPower(Range.clip(outputPower, -1.0, 1.0));
+                } else {
+                    setPower(TransferConfig.REVERSE_POWER);
+                }
+                break;
+            }
+
+            case IDLE:
+            case MANUAL:
+            default:
+                if (isAdvancingSlot) {
+                    isAdvance1SlotComplete();
+                }
+                break;
+        }
+    }
+
+    /**
      * Centralized procedure to query all physical color sensors and update local cached variables.
      * This is the ONLY method permitted to make direct hardware access calls to the physical color sensors.
      */
     public void UpdateColorSensors() {
-        boolean transferRotating = isRotating() || isAdvancingSlot;
+        boolean transferRotating = isRotating() || isAdvancingSlot || controlState != TransferControlState.IDLE;
 
         for (int i = 0; i < SENSOR_COUNT; ++i) {
             // Check if this is a transfer ring sensor (slots 0 to 4: Top, Left, Right, Bot Back, Bot Front)
@@ -212,13 +408,19 @@ public class TransferSubsystem {
                     float greenRatio = rgba.green / totalLight;
                     float blueRatio = rgba.blue / totalLight;
 
-                    if (redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO && greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO) {
-                        cachedBallColor[i] = BallColor.YELLOW;
-                    } else if (redRatio >= TransferConfig.RED_MIN_RATIO) {
-                        cachedBallColor[i] = BallColor.RED;
-                    } else if (blueRatio >= TransferConfig.BLUE_MIN_RATIO) {
+                    // 1. Blue Check (Blue has high blueRatio)
+                    if (blueRatio >= TransferConfig.BLUE_MIN_RATIO) {
                         cachedBallColor[i] = BallColor.BLUE;
-                    } else {
+                    } 
+                    // 2. Yellow Check (Yellow is the ONLY ball with HIGH Green >= 0.38)
+                    else if (redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO && greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO) {
+                        cachedBallColor[i] = BallColor.YELLOW;
+                    } 
+                    // 3. Red Check (High Red, but lower Green < 0.38)
+                    else if (redRatio >= TransferConfig.RED_MIN_RATIO) {
+                        cachedBallColor[i] = BallColor.RED;
+                    } 
+                    else {
                         cachedBallColor[i] = BallColor.UNKNOWN;
                     }
                 }
@@ -242,19 +444,27 @@ public class TransferSubsystem {
     // --- Servo Control Methods ---
 
     public void setPower(double power) {
+        if (Math.abs(power) > 0.01 && controlState != TransferControlState.VELOCITY_CONTROL
+                && controlState != TransferControlState.PREDICTIVE_INTAKE
+                && controlState != TransferControlState.POSITION_PIDF) {
+            controlState = TransferControlState.MANUAL;
+        }
         transferServo.setPower(power);
     }
 
     public void rotateForward() {
+        controlState = TransferControlState.MANUAL;
         setPower(TransferConfig.FORWARD_POWER);
     }
 
     public void rotateReverse() {
+        controlState = TransferControlState.MANUAL;
         setPower(TransferConfig.REVERSE_POWER);
     }
 
     public void stop() {
         isAdvancingSlot = false;
+        controlState = TransferControlState.IDLE;
         setPower(TransferConfig.STOP_POWER);
     }
 
@@ -266,127 +476,158 @@ public class TransferSubsystem {
         return transferServo.getPower();
     }
 
-    // --- Slot Advancement Methods (1/4 Full Rotation = 1 Slot) ---
+    public TransferControlState getControlState() {
+        return controlState;
+    }
+
+    // --- PIDF Velocity, Position & Predictive Control Methods ---
 
     /**
-     * Rotates the transfer 1/4 of a full rotation (1 slot) forward or reverse based on TransferConfig.TICKS_PER_REV.
-     *
-     * @param forward true to rotate forward 1 slot, false to rotate reverse 1 slot.
+     * Starts high-speed forward closed-loop velocity PIDF control for shooting all balls.
      */
-    public void advance1Slot(boolean forward) {
-        this.advanceForward = forward;
-        double quarterRotationTicks = TransferConfig.TICKS_PER_REV / 4.0;
-        if (forward) {
-            targetEncoderTicks = getRawTicks() + quarterRotationTicks;
-            rotateForward();
-        } else {
-            targetEncoderTicks = getRawTicks() - quarterRotationTicks;
-            rotateReverse();
-        }
-        isAdvancingSlot = true;
+    public void startShootingVelocityControl() {
+        controlState = TransferControlState.VELOCITY_CONTROL;
+        targetVelocityTicksPerSec = TransferConfig.SHOOT_VELOCITY_TICKS_PER_SEC;
+        velIntegralSum = 0.0;
+        lastVelError = 0.0;
+        pidTimer.reset();
     }
 
     /**
-     * Rotates the transfer forward by 1 slot (1/4 full rotation).
+     * Rotates the transfer by a specified relative number of slots (1 slot = 2048 ticks) using closed-loop PIDF position control.
+     * Snaps target to the nearest exact slot boundary (N * TICKS_PER_SLOT) to prevent error accumulation.
+     * Positive slots rotate forward, negative slots rotate in reverse.
+     *
+     * @param numberOfSlots Number of slots to rotate (e.g. 1.0, 0.5, -1.0).
+     */
+    public void rotateSlotsPIDF(double numberOfSlots) {
+        double currentTicks = getRawTicks();
+        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
+        double targetSlot = Math.round(currentSlot) + numberOfSlots;
+        setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
+    }
+
+    /**
+     * Sets an absolute target position in ticks for closed-loop PIDF position control.
+     *
+     * @param targetTicks Target position in ticks.
+     */
+    public void setTargetTicksPIDF(double targetTicks) {
+        this.targetPositionTicks = targetTicks;
+        this.controlState = TransferControlState.POSITION_PIDF;
+        this.posIntegralSum = 0.0;
+        this.lastPosError = 0.0;
+        this.pidTimer.reset();
+    }
+
+    /**
+     * Returns the active target position in ticks for position PIDF control.
+     */
+    public double getTargetPositionTicks() {
+        return targetPositionTicks;
+    }
+
+    /**
+     * Returns the current position error in ticks (Target - Actual).
+     */
+    public double getPositionError() {
+        return targetPositionTicks - getRawTicks();
+    }
+
+    /**
+     * Finds the nearest empty slot using color/distance sensors and uses predictive deceleration to reverse and index 1 ball.
+     */
+    public void intakeOneBallPredictive() {
+        int emptySlotIndex = findNearestEmptySlot();
+        if (emptySlotIndex == -1) {
+            stop(); // All slots are full
+            return;
+        }
+
+        double currentTicks = getRawTicks();
+        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
+        double targetSlot = Math.floor(currentSlot) - (emptySlotIndex % 4);
+
+        targetPositionTicks = targetSlot * TransferConfig.TICKS_PER_SLOT;
+        controlState = TransferControlState.PREDICTIVE_INTAKE;
+        posIntegralSum = 0.0;
+        lastPosError = 0.0;
+        pidTimer.reset();
+    }
+
+    /**
+     * Finds the first empty slot index (0 to 3) based on the stationary color/distance sensors.
+     * Returns -1 if all 4 slots are occupied.
+     */
+    public int findNearestEmptySlot() {
+        for (int i = 0; i < 4; i++) {
+            if (!isSlotOccupied(i)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // --- Slot Advancement Methods (1/4 Full Rotation = 1 Slot) ---
+
+    public void advance1Slot(boolean forward) {
+        this.advanceForward = forward;
+        this.isAdvancingSlot = true;
+        rotateSlotsPIDF(forward ? 1.0 : -1.0);
+    }
+
+    /**
+     * Rotates the transfer forward by 1 slot (1/4 full rotation) using PIDF position control.
      */
     public void Shoot1Ball() {
         advance1Slot(true);
     }
 
     /**
-     * Rotates the transfer forward by 5 slots (1 full rotation + 1/4 rotation for extra measure).
+     * Rotates the transfer forward by 5 slots (1 full rotation + 1/4 rotation) using PIDF position control.
      */
     public void ShootAllBalls() {
         this.advanceForward = true;
-        double quarterRotationTicks = TransferConfig.TICKS_PER_REV / 4.0;
-
-        // rotate 5 slots (all balls should shoot out)
-        targetEncoderTicks = getRawTicks() + TransferConfig.TICKS_PER_REV + quarterRotationTicks;
-        rotateForward();
-
-        isAdvancingSlot = true;
-
+        this.isAdvancingSlot = true;
+        rotateSlotsPIDF(5.0);
     }
 
     /**
-     * Rotates the transfer in reverse by 1 slot (1/4 full rotation).
+     * Rotates the transfer in reverse by 1 slot (1/4 full rotation) using PIDF position control.
      */
     public void Load1Ball() {
         advance1Slot(false);
     }
 
     /**
-     * Rotates the transfer in reverse by 1/2 slot (1/8 full rotation)
-     * to keep bottom ball from falling out until ready to shoot
+     * Rotates the transfer in reverse by 1/2 slot (1/8 full rotation) using PIDF position control
+     * to keep bottom ball from falling out until ready to shoot.
      */
     public void StowBalls() {
         this.advanceForward = false;
-        double eighthRotationTicks = TransferConfig.TICKS_PER_REV / 8.0;
-        targetEncoderTicks = getRawTicks() - eighthRotationTicks;
-        rotateReverse();
-
-        isAdvancingSlot = true;
+        this.isAdvancingSlot = true;
+        rotateSlotsPIDF(-0.5);
     }
 
     public boolean IsBusy() {
-        return isAdvancingSlot;
+        return controlState != TransferControlState.IDLE || isAdvancingSlot;
     }
 
     /**
-     * Returns the transfer to the zero position (ready to take in first ball)
+     * Returns the transfer to the zero position (ready to take in first ball) using PIDF position control.
      */
     public void ReturnToZeroPosition() {
-        targetEncoderTicks = 0;
-
-        if (targetEncoderTicks != getRawTicks()) {
-            if (targetEncoderTicks > getRawTicks()) {
-                this.advanceForward = true;
-                rotateForward();
-            } else {
-                this.advanceForward = false;
-                rotateReverse();
-            }
-            isAdvancingSlot = true;
-        }
+        this.advanceForward = false;
+        this.isAdvancingSlot = true;
+        setTargetTicksPIDF(0.0);
     }
 
-    /**
-     * Checks if the 1 slot (1/4 rotation) movement has completed and stops the servo when target is reached.
-     *
-     * @return true if movement is finished or inactive.
-     */
     public boolean isAdvance1SlotComplete() {
-        if (!isAdvancingSlot) {
+        if (controlState == TransferControlState.IDLE) {
+            isAdvancingSlot = false;
             return true;
         }
-
-        // if we were shooting
-        if (advanceForward) {
-            if (getRawTicks() >= targetEncoderTicks) {
-                stop();
-
-                if (TransferConfig.AUTO_TRANSFER) {
-                    ReturnToZeroPosition();
-                } else {
-                    return true;
-                }
-            }
-        } else {
-            if (getRawTicks() <= targetEncoderTicks) {
-                stop();
-                return true;
-            }
-        }
         return false;
-    }
-
-    /**
-     * Call inside your OpMode loop to monitor and complete active 1-slot advancement movements.
-     */
-    public void update() {
-        if (isAdvancingSlot) {
-            isAdvance1SlotComplete();
-        }
     }
 
     // --- REV Through Bore Encoder Methods ---
@@ -400,11 +641,9 @@ public class TransferSubsystem {
     }
 
     public void resetEncoder() {
-        double raw = encoderMotor.getCurrentPosition();
-        if (TransferConfig.ENCODER_REVERSED) {
-            raw = -raw;
-        }
-        encoderOffsetTicks = raw;
+        encoderMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        encoderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        encoderOffsetTicks = 0;
     }
 
     public double getRotations() {
@@ -438,7 +677,7 @@ public class TransferSubsystem {
     }
 
     /**
-     * Returns distance in mm for a specific physical sensor index 
+     * Returns distance in mm for a specific physical sensor index
      * Returns Double.MAX_VALUE if sensor is unavailable.
      */
     public double getDistanceMm(int sensorIndex) {
@@ -589,38 +828,103 @@ public class TransferSubsystem {
 
     // --- Ivy Command Generators ---
 
-    public Command rotateForwardCommand() {
-        return instant(this::rotateForward);
-    }
-
-    public Command rotateReverseCommand() {
-        return instant(this::rotateReverse);
-    }
 
     public Command stopCommand() {
         return instant(this::stop);
     }
 
-    public Command advance1SlotCommand(boolean forward) {
+
+
+    /**
+     * Ivy Command to shoot all balls by rotating 5 slots forward using closed-loop PIDF position control,
+     * with a configurable safety timeout.
+     *
+     * @param timeoutMs Maximum duration in milliseconds to wait before timing out.
+     */
+    public Command shootAllBallsCommand(long timeoutMs) {
+        ElapsedTime timer = new ElapsedTime();
         return sequential(
-                instant(() -> advance1Slot(forward)),
-                waitUntil(this::isAdvance1SlotComplete)
+                instant(() -> {
+                    timer.reset();
+                    ShootAllBalls();
+                }),
+                waitUntil(() -> !IsBusy() || timer.milliseconds() >= timeoutMs)
         );
     }
 
-    public Command advance1SlotForwardCommand() {
-        return advance1SlotCommand(true);
+    /**
+     * Ivy Command to shoot all balls with a default 3000ms (3.0 second) safety timeout.
+     */
+    public Command shootAllBallsCommand() {
+        return shootAllBallsCommand(3000);
     }
 
-    public Command advance1SlotReverseCommand() {
-        return advance1SlotCommand(false);
+    // --- Background Color Sensor Thread Control ---
+
+    /**
+     * Starts a dedicated asynchronous background thread for non-blocking I2C color sensor updates (~15 Hz).
+     */
+    public void startColorSensorThread() {
+        if (colorSensorThreadRunning) return;
+        colorSensorThreadRunning = true;
+        colorSensorThread = new Thread(() -> {
+            while (colorSensorThreadRunning && !Thread.currentThread().isInterrupted()) {
+                try {
+                    UpdateColorSensors();
+                    Thread.sleep(60);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception e) {
+                    // Ignore transient exceptions
+                }
+            }
+        }, "TransferColorSensorBackgroundThread");
+        colorSensorThread.start();
     }
 
-    public Command transferUntilFullCommand() {
-        return sequential(
-                instant(this::rotateForward),
-                waitUntil(this::isFull),
-                instant(this::stop)
-        );
+    /**
+     * Safely stops the background color sensor thread.
+     */
+    public void stopColorSensorThread() {
+        colorSensorThreadRunning = false;
+        if (colorSensorThread != null) {
+            colorSensorThread.interrupt();
+            colorSensorThread = null;
+        }
     }
+    // --- Front Gate Servo Control Methods ---
+    public void openFrontGate() {
+        frontGateServo.setPosition(TransferConfig.FRONT_GATE_OPEN_POS);
+    }
+
+    public void closeFrontGate() {
+        frontGateServo.setPosition(TransferConfig.FRONT_GATE_CLOSED_POS);
+    }
+
+    public void setFrontGatePosition(double position) {
+        frontGateServo.setPosition(position);
+    }
+
+    public double getFrontGatePosition() {
+        return frontGateServo.getPosition();
+    }
+
+    // --- Back Gate Servo Control Methods ---
+    public void openBackGate() {
+        backGateServo.setPosition(TransferConfig.BACK_GATE_OPEN_POS);
+    }
+
+    public void closeBackGate() {
+        backGateServo.setPosition(TransferConfig.BACK_GATE_CLOSE_POS);
+    }
+
+    public void setBackGatePosition(double position) {
+        backGateServo.setPosition(position);
+    }
+
+    public double getBackGatePosition() {
+        return backGateServo.getPosition();
+    }
+
 }
