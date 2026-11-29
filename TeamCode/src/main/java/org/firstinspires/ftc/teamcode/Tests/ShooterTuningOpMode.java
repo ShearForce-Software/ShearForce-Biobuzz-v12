@@ -3,12 +3,14 @@ package org.firstinspires.ftc.teamcode.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferConfig;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 
 import java.util.Locale;
 
@@ -28,18 +30,27 @@ FTC Dashboard Instructions:
    - Right Velocity
    - Average Velocity
 4. Edit PIDF values in 'ShooterConfig' (press Enter or click Save Config to apply):
-   a. F = 11.7 (Feedforward initialized for 1:1 motor)
+   a. F = 12.64 (Feedforward initialized for 1:1 motor)
    b. Increase P until speed reaches target quickly without excessive overshoot.
    c. Increase D to dampen overshoot / oscillations.
    d. Add small I if steady-state error remains under load.
-5. Driver Controls (Gamepad 1):
-   - Cross / Right Trigger: Actuate pusher servo to feed ball and observe speed recovery.
-   - Circle: Toggle flywheels ON / OFF.
-   - D-Pad Up: Increment target velocity (+50 ticks/sec).
-   - D-Pad Down: Decrement target velocity (-50 ticks/sec).
+5. Controls Summary:
+   - G1 Cross (A): Feed/Shoot 1 Ball (Rotate Transfer 1 Slot Forward)
+   - G1 Left Trigger / G2 Left Bumper: Shoot All Balls (Rotate Transfer 5 Slots Forward)
+   - G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)
+   - G1 Circle (B): Toggle Flywheels ON / OFF
+   - G1 Triangle (Y): Toggle Target Speed (Low / High Velocity)
+   - G1 Square (X): Cycle PIDF Adjustment Step Size
+   - G1 Left / Right Bumpers: Decrease / Increase Target Velocity
+   - G1 D-Pad Up / Down: Increase / Decrease P Gain
+   - G1 D-Pad Left / Right: Increase / Decrease F Gain
+   - G1 Left / Right Stick Y: Adjust Pollen / Nectar Servo Positions
+   - G2 Left / Right Stick Y: Adjust Hood MAX / MIN Positions
+   - G2 Right Bumper: Load 1 Ball (Rotate 1 Slot Reverse)
+   - G2 Square (X): Emergency Stop Transfer
  */
-@Utility(name = "Shooter PIDF Tuner", description = "Testing Shooter PIDF Tuning")
-@SuppressWarnings("unused") // Eliminates the "class never used" warning
+@Utility(name = "Shooter PIDF Tuner", description = "Testing Shooter PIDF Tuning & Transfer Feed Controls")
+@SuppressWarnings("unused")
 public class ShooterTuningOpMode extends LinearOpMode {
 
     private static final double VELOCITY_STEP_TICKS = 50.0; // ~107 RPM step change
@@ -61,21 +72,30 @@ public class ShooterTuningOpMode extends LinearOpMode {
         // Wrap Driver Station telemetry and FTC Dashboard telemetry together
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
+        // Temporarily disable auto-transfer logic during shooter tuning
+        TransferConfig.AUTO_TRANSFER = false;
 
-        telemetry.addLine("=== Shooter PIDF Tuner ===");
+        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
+        IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+
+        telemetry.addLine("=== Shooter PIDF & Transfer Tuner ===");
         telemetry.addLine("Open http://192.168.43.1:8080/dash");
-        telemetry.addLine("Edit values in category: ShooterConfig (press Enter/Save to send)");
-        telemetry.addLine("Press Play to start");
-        telemetry.addLine("--------------------------------------");
-        telemetry.addLine("Right Trigger: Feed ball");
-        telemetry.addLine("Circle: Toggle flywheels on/off");
-        telemetry.addLine("Left/Right Bumpers: Decrease/Increase target velocity by increments");
-        telemetry.addLine("Triangle Button: Toggle Slow/Fast target velocity");
-        telemetry.addLine("Square Button: Change PIDF step size");
-        telemetry.addLine("D-Pad Up/Down: Increase/Decrease PIDF P value");
-        telemetry.addLine("D-Pad Left/Right: Increase/Decrease PIDF F value");
-        telemetry.addLine("Left/Right Stick Y: Adjust Servo Shoot / Rest positions");
+        telemetry.addLine("Edit values in category: ShooterConfig");
+        telemetry.addLine("--------------------------------------------------");
+        telemetry.addLine("G1 Cross (A): Shoot 1 Ball (Rotate Transfer 1 Slot Forward)");
+        telemetry.addLine("G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)");
+        telemetry.addLine("G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)");
+        telemetry.addLine("G1 Circle (B): Toggle Flywheels ON / OFF");
+        telemetry.addLine("G1 Triangle (Y): Toggle Low / High Target Speed");
+        telemetry.addLine("G1 Square (X): Cycle PIDF Step Size");
+        telemetry.addLine("G1 LB / RB: Decrease / Increase Target Velocity");
+        telemetry.addLine("G1 D-Pad Up / Down: Adjust P Gain (+/-)");
+        telemetry.addLine("G1 D-Pad Left / Right: Adjust F Gain (+/-)");
+        telemetry.addLine("G1 Left / Right Stick Y: Adjust Pollen / Nectar Positions");
+        telemetry.addLine("G2 Left / Right Stick Y: Adjust Hood MAX / MIN Positions");
+        telemetry.addLine("G2 Right Bumper: Load 1 Ball (Rotate 1 Slot Reverse)");
+        telemetry.addLine("G2 Square (X): Emergency Stop Transfer");
         telemetry.update();
 
         waitForStart();
@@ -86,19 +106,47 @@ public class ShooterTuningOpMode extends LinearOpMode {
         // Start flywheels initially
         shooter.startFlywheels();
         shooter.hoodMinPosition();
-        while (opModeIsActive()) {
-            // Re-apply PIDF gains and target velocity if modified live on FTC Dashboard
-            shooter.update();
 
-            // Feed ball control: Cross button or Right Trigger
+        while (opModeIsActive()) {
+            // Update subsystem states
+            shooter.update();
+            transfer.update();
+
+            // --- TRANSFER FEED CONTROLS ---
+
+            // G1 Cross (A) or G2 Cross: Feed / Shoot 1 Ball forward
+            if (gamepad1.crossWasPressed() || gamepad1.aWasPressed() || gamepad2.crossWasPressed() || gamepad2.aWasPressed()) {
+                transfer.Shoot1Ball();
+            }
+
+            // G1 Left Trigger (> 0.2) or G2 Left Bumper: Shoot All Balls forward
+            if (gamepad1.left_trigger > 0.2 || gamepad2.leftBumperWasPressed()) {
+                transfer.ShootAllBalls();
+            }
+
+            // G2 Right Bumper: Load 1 Ball reverse
+            if (gamepad2.rightBumperWasPressed()) {
+                transfer.Load1Ball();
+            }
+
+            // G2 Square (X): Emergency Stop Transfer
+            if (gamepad2.squareWasPressed() || gamepad2.xWasPressed()) {
+                transfer.stop();
+            }
+
+            // --- SHOOTER SERVO FEED POSITION CONTROLS ---
+
+            // Right Trigger: Pollen position when pressed, Nectar position when released
             if (gamepad1.right_trigger > 0.1) {
                 shooter.setPollenPosition();
             } else {
                 shooter.setNectarPosition();
             }
 
+            // --- FLYWHEEL TOGGLE ---
+
             // Circle button toggles flywheels on/off
-            if (gamepad1.circleWasPressed()) {
+            if (gamepad1.circleWasPressed() || gamepad1.bWasPressed()) {
                 if (shooter.isRunning()) {
                     shooter.stopFlywheels();
                 } else {
@@ -106,50 +154,47 @@ public class ShooterTuningOpMode extends LinearOpMode {
                 }
             }
 
-            // Manually adjust the Feed Forward value
+            // --- PIDF GAIN MANUAL TUNING ---
+
+            // D-Pad Left / Right: Adjust Feed Forward (F) gain
             if (gamepad1.dpadLeftWasPressed()) {
                 ShooterConfig.F += stepSizes[stepIndex];
-            }
-            else if (gamepad1.dpadRightWasPressed()) {
+            } else if (gamepad1.dpadRightWasPressed()) {
                 ShooterConfig.F -= stepSizes[stepIndex];
             }
 
-            // Manually adjust the Proportional Gain value
+            // D-Pad Up / Down: Adjust Proportional (P) gain
             if (gamepad1.dpadUpWasPressed()) {
                 ShooterConfig.P += stepSizes[stepIndex];
-            }
-            else if (gamepad1.dpadDownWasPressed()) {
+            } else if (gamepad1.dpadDownWasPressed()) {
                 ShooterConfig.P -= stepSizes[stepIndex];
-
             }
 
-            // Use the square button to change the step size of the PIDF adjustment
-            if (gamepad1.squareWasPressed()) {
+            // Square button: Cycle step size
+            if (gamepad1.squareWasPressed() || gamepad1.xWasPressed()) {
                 stepIndex = (stepIndex + 1) % stepSizes.length;
             }
 
-            // use the triangle button to toggle the target velocity between slow and fast
-            if (gamepad1.triangleWasPressed()) {
-               if (shooter.getTargetVelocity() >= (ShooterConfig.DEFAULT_HIGH_VELOCITY - ShooterConfig.VELOCITY_TOLERANCE)) {
-                   shooter.setVelocity(ShooterConfig.DEFAULT_LOW_VELOCITY);
-               } else {
-                   shooter.setVelocity(ShooterConfig.DEFAULT_HIGH_VELOCITY);
-               }
+            // Triangle button: Toggle target velocity between slow and fast
+            if (gamepad1.triangleWasPressed() || gamepad1.yWasPressed()) {
+                if (shooter.getTargetVelocity() >= (ShooterConfig.DEFAULT_HIGH_VELOCITY - ShooterConfig.VELOCITY_TOLERANCE)) {
+                    shooter.setVelocity(ShooterConfig.DEFAULT_LOW_VELOCITY);
+                } else {
+                    shooter.setVelocity(ShooterConfig.DEFAULT_HIGH_VELOCITY);
+                }
             }
 
-            // Left and Right Bumpers adjusts target velocity in increments
+            // Left and Right Bumpers: Adjust target velocity in increments
             if (gamepad1.rightBumperWasPressed()) {
                 double newVel = shooter.getTargetVelocity() + VELOCITY_STEP_TICKS;
                 shooter.setVelocity(newVel);
-            }
-            else if (gamepad1.leftBumperWasPressed()) {
+            } else if (gamepad1.leftBumperWasPressed()) {
                 double newVel = Math.max(0.0, shooter.getTargetVelocity() - VELOCITY_STEP_TICKS);
                 shooter.setVelocity(newVel);
             }
 
-            // Adjust Servo SHOOT position with Left Stick Y and REST position with Right Stick Y (0.1 step increments)
-            // Pushing UP on stick Y (negative value) increments position by +0.1
-            // Pushing DOWN on stick Y (positive value) decrements position by -0.1
+            // --- GAMEPAD 1 SERVO TUNE (Pollen & Nectar Positions) ---
+
             boolean currentLeftStickUp = gamepad1.left_stick_y < -0.1;
             boolean currentLeftStickDown = gamepad1.left_stick_y > 0.1;
 
@@ -172,25 +217,21 @@ public class ShooterTuningOpMode extends LinearOpMode {
             lastRightStickUp = currentRightStickUp;
             lastRightStickDown = currentRightStickDown;
 
+            // --- GAMEPAD 2 HOOD TUNE (MAX & MIN Positions) ---
 
-            // Adjust Servo hood MAX position with Left Stick Y and MIN position with Right Stick Y (0.1 step increments)
-            // Pushing UP on stick Y (negative value) increments position by +0.1
-            // Pushing DOWN on stick Y (positive value) decrements position by -0.1
             boolean currentLeftStickUp2 = gamepad2.left_stick_y < -0.1;
             boolean currentLeftStickDown2 = gamepad2.left_stick_y > 0.1;
 
             if (currentLeftStickUp2 && !lastLeftStickUp2) {
                 ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX + 0.1, 0.0, 1.0);
                 shooter.hoodMaxPosition();
-
             } else if (currentLeftStickDown2 && !lastLeftStickDown2) {
                 ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX - 0.1, 0.0, 1.0);
                 shooter.hoodMaxPosition();
             }
-            lastLeftStickUp2 = currentLeftStickUp;
-            lastLeftStickDown2 = currentLeftStickDown;
+            lastLeftStickUp2 = currentLeftStickUp2;
+            lastLeftStickDown2 = currentLeftStickDown2;
 
-            // Tune Depollinator DOWN Position using Right Stick Y (0.05 step increments)
             boolean currentRightStickUp2 = gamepad2.right_stick_y < -0.1;
             boolean currentRightStickDown2 = gamepad2.right_stick_y > 0.1;
 
@@ -200,63 +241,60 @@ public class ShooterTuningOpMode extends LinearOpMode {
             } else if (currentRightStickDown2 && !lastRightStickDown2) {
                 ShooterConfig.SHOOTER_HOOD_MIN = Range.clip(ShooterConfig.SHOOTER_HOOD_MIN - 0.1, 0.0, 1.0);
                 shooter.hoodMinPosition();
-
             }
-            lastRightStickUp2 = currentRightStickUp;
-            lastRightStickDown2 = currentRightStickDown;
+            lastRightStickUp2 = currentRightStickUp2;
+            lastRightStickDown2 = currentRightStickDown2;
 
-            // Format "At Speed" message with last time to speed / recovery duration
+            // --- TELEMETRY BROADCAST ---
+
             StringBuilder atSpeedMsg = new StringBuilder(shooter.isAtSpeed() ? "TRUE" : "FALSE");
             if (shooter.getLastTimeToSpeed() >= 0) {
-                atSpeedMsg.append(String.format(Locale.US, " (time to speed: %.3f s )",
-                        shooter.getLastTimeToSpeed()));
+                atSpeedMsg.append(String.format(Locale.US, " (time to speed: %.3f s)", shooter.getLastTimeToSpeed()));
             }
 
-            // Format "Flywheels Running" message with last 0-to-speed startup duration
             StringBuilder flywheelsMsg = new StringBuilder(shooter.isRunning() ? "RUNNING" : "STOPPED");
             if (shooter.getLastStartupTime() >= 0) {
-                flywheelsMsg.append(String.format(Locale.US, " (startup time: %.3f s )",
-                        shooter.getLastStartupTime()));
+                flywheelsMsg.append(String.format(Locale.US, " (startup time: %.3f s)", shooter.getLastStartupTime()));
             }
 
-            // Calculate RPM from encoder ticks/sec: RPM = (ticksPerSec * 60 seconds/min) / ticksPerRev
             double targetRpm = (shooter.getTargetVelocity() * 60.0) / ShooterConfig.MOTOR_ENCODER_TICKS_PER_REVOLUTION;
             double averageRpm = (shooter.getAverageVelocity() * 60.0) / ShooterConfig.MOTOR_ENCODER_TICKS_PER_REVOLUTION;
-
-            // Calculate the current velocity error
             double currentVelocityError = shooter.getTargetVelocity() - shooter.getAverageVelocity();
             double currentRPMError = targetRpm - averageRpm;
 
-            // Broadcast telemetry to Driver Station and Dashboard Graph
-            telemetry.addData("Target Velocity", "%.1f (Bumpers or Triangle)", shooter.getTargetVelocity());
-            telemetry.addData("Average Velocity", "%.1f", shooter.getAverageVelocity());
-            telemetry.addData("Target / Average RPM", "Target: %.1f | Avg: %.1f", targetRpm, averageRpm);
+            telemetry.addData("Target Velocity", "%.1f ticks/s (Target RPM: %.1f)", shooter.getTargetVelocity(), targetRpm);
+            telemetry.addData("Average Velocity", "%.1f ticks/s (Avg RPM: %.1f)", shooter.getAverageVelocity(), averageRpm);
             telemetry.addData("Left / Right Velocity", "L: %.1f | R: %.1f", shooter.getLeftVelocity(), shooter.getRightVelocity());
             telemetry.addData("Velocity Error", "%.2f ticks/sec (%.2f RPM)", currentVelocityError, currentRPMError);
             telemetry.addData("At Speed", atSpeedMsg.toString());
-            telemetry.addData("Flywheels Running", flywheelsMsg.toString());
-            telemetry.addData("Servo Positions", "Shoot: %.2f | Rest: %.2f", ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION, ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION);
-            telemetry.addData("Servo Hood Positions", "MAX: %.2f | MIN: %.2f", ShooterConfig.SHOOTER_HOOD_MAX, ShooterConfig.SHOOTER_HOOD_MIN);
-            telemetry.addData("PIDF ", "P: %.4f (DPAD UP/DOWN)", ShooterConfig.P);
-            telemetry.addData("PIDF ", "F: %.2f (DPAD LEFT/RIGHT)", ShooterConfig.F);
-            telemetry.addData("Step Size", "%.4f (SQUARE)", stepSizes[stepIndex]);
+            telemetry.addData("Flywheels Status", flywheelsMsg.toString());
+            telemetry.addData("Transfer State", "Power: %.2f | Raw Ticks: %.0f", transfer.getPower(), transfer.getRawTicks());
+            telemetry.addData("Pollen/Nectar Servos", "Pollen: %.2f | Nectar: %.2f", ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION, ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION);
+            telemetry.addData("Hood Servos", "MAX: %.2f | MIN: %.2f", ShooterConfig.SHOOTER_HOOD_MAX, ShooterConfig.SHOOTER_HOOD_MIN);
+            telemetry.addData("PIDF P Gain", "%.4f (G1 D-Pad Up/Down)", ShooterConfig.P);
+            telemetry.addData("PIDF F Gain", "%.4f (G1 D-Pad Left/Right)", ShooterConfig.F);
+            telemetry.addData("Step Size", "%.4f (G1 Square)", stepSizes[stepIndex]);
 
-            telemetry.addLine("--------------------------------------");
-            telemetry.addLine("=== Shooter PIDF Tuner CONTROLS ===");
-            telemetry.addLine("Open http://192.168.43.1:8080/dash");
-            telemetry.addLine("Edit values in category: ShooterConfig (press Enter/Save to send)");
-            telemetry.addLine("Right Trigger: Feed ball");
-            telemetry.addLine("Circle: Toggle flywheels on/off");
-            telemetry.addLine("Left/Right Bumpers: Decrease/Increase target velocity by increments");
-            telemetry.addLine("Triangle Button: Toggle Slow/Fast target velocity");
-            telemetry.addLine("Square Button: Change PIDF step size");
-            telemetry.addLine("D-Pad Up/Down: Increase/Decrease PIDF P value");
-            telemetry.addLine("D-Pad Left/Right: Increase/Decrease PIDF F value");
-            telemetry.addLine("Left/Right Stick Y: Adjust Servo Shoot / Rest positions");
+            telemetry.addLine("--------------------------------------------------");
+            telemetry.addLine("=== Shooter PIDF & Transfer Tuner CONTROLS ===");
+            telemetry.addLine("G1 Cross (A): Feed/Shoot 1 Ball (Rotate Transfer 1 Slot Forward)");
+            telemetry.addLine("G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)");
+            telemetry.addLine("G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)");
+            telemetry.addLine("G1 Circle (B): Toggle Flywheels ON / OFF");
+            telemetry.addLine("G1 Triangle (Y): Toggle Target Speed (Low / High Velocity)");
+            telemetry.addLine("G1 Square (X): Cycle PIDF Adjustment Step Size");
+            telemetry.addLine("G1 LB / RB: Decrease / Increase Target Velocity");
+            telemetry.addLine("G1 D-Pad Up / Down: Adjust P Gain (+/-)");
+            telemetry.addLine("G1 D-Pad Left / Right: Adjust F Gain (+/-)");
+            telemetry.addLine("G1 Left / Right Stick Y: Adjust Pollen / Nectar Servo Positions");
+            telemetry.addLine("G2 Left / Right Stick Y: Adjust Hood MAX / MIN Positions");
+            telemetry.addLine("G2 Right Bumper: Load 1 Ball (Rotate 1 Slot Reverse)");
+            telemetry.addLine("G2 Square (X): Emergency Stop Transfer");
 
             telemetry.update();
         }
 
         shooter.stopFlywheels();
+        transfer.stop();
     }
 }
