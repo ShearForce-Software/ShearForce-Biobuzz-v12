@@ -7,7 +7,6 @@ import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
@@ -53,7 +52,6 @@ public class BiobuzzTeleOp extends OpMode {
 
     // Operator States
     private boolean intakeOn = false;
-    private boolean transferAssumedFull = false;
 
     // Gamepad state tracking (reused to avoid object allocation in loop)
     //private final Gamepad currentGamepad1 = new Gamepad();
@@ -111,8 +109,6 @@ public class BiobuzzTeleOp extends OpMode {
             // default position if current pose is invalid, user can use reset function to fix the heading
             follower.setPose(new Pose(99, 99, Math.toRadians(99)));
         }
-        intake.depollinatorUp();
-        shooter.hoodMinPosition();
         visionHeadingCorrectionEnabled = false;
 
         // Start dedicated background thread for I2C color sensor updates (~15 Hz)
@@ -136,7 +132,13 @@ public class BiobuzzTeleOp extends OpMode {
     public void start() {
         if (shooter != null) {
             shooter.startFlywheels();
+            shooter.hoodDefaultPosition();
         }
+
+        if (intake != null) {
+            intake.depollinatorUp();
+        }
+
         telemetryUpdateTimer.reset();
         hiveUpdateTimer.reset();
     }
@@ -265,16 +267,13 @@ public class BiobuzzTeleOp extends OpMode {
         // SHOOT BALLS (Left Bumper = Shoot All, Left Trigger = Shoot 1 Ball)
         if (gamepad2.leftBumperWasPressed()) {
             transfer.ShootAllBalls();
-            transferAssumedFull = false;
         } else if (gamepad2.leftTriggerWasPressed()) {
             transfer.Shoot1Ball();
-            transferAssumedFull = false;
         }
 
         // TURN OFF TRANSFER (Right Trigger)
         if (gamepad2.rightTriggerWasPressed()) {
             transfer.stop();
-            transferAssumedFull = true;
         }
 
         // Shooter Hood Position uses DPAD LEFT/RIGHT

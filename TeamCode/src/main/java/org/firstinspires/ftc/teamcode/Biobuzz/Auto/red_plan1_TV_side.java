@@ -12,6 +12,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -22,6 +23,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
 // Static Ivy Command Structure Imports
 
 @Autonomous(name = "RED plan1 TV Side", group = "RedTVSide")
+@Disabled
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class red_plan1_TV_side extends LinearOpMode {
     private Follower follower;

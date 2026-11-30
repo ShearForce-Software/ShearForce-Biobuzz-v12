@@ -99,8 +99,6 @@ public class TransferSubsystem {
 
     // Advance 1 slot tracking
     private boolean isAdvancingSlot = false;
-    private boolean advanceForward = true;
-    private double targetEncoderTicks = 0.0;
 
     // Software PIDF Controller State
     private TransferControlState controlState = TransferControlState.IDLE;
@@ -109,7 +107,6 @@ public class TransferSubsystem {
     private double velIntegralSum = 0.0;
     private double lastVelError = 0.0;
     private double posIntegralSum = 0.0;
-    private double lastPosError = 0.0;
     private final ElapsedTime pidTimer = new ElapsedTime();
 
     private final IntakeSubsystem intake;
@@ -291,7 +288,6 @@ public class TransferSubsystem {
                 double posError = targetPositionTicks - currentTicks;
                 posIntegralSum += posError * dt;
                 if (Math.abs(posError) < 15.0) posIntegralSum = 0.0; // Anti-windup clamping
-                lastPosError = posError;
 
                 double pTerm = TransferConfig.POSITION_P * posError;
                 double iTerm = TransferConfig.POSITION_I * posIntegralSum;
@@ -328,7 +324,6 @@ public class TransferSubsystem {
                     double posError = targetPositionTicks - currentTicks;
                     posIntegralSum += posError * dt;
                     if (Math.abs(posError) < 15.0) posIntegralSum = 0.0;
-                    lastPosError = posError;
 
                     double pTerm = TransferConfig.POSITION_P * posError;
                     double iTerm = TransferConfig.POSITION_I * posIntegralSum;
@@ -346,9 +341,6 @@ public class TransferSubsystem {
             case IDLE:
             case MANUAL:
             default:
-                if (isAdvancingSlot) {
-                    isAdvance1SlotComplete();
-                }
                 break;
         }
     }
@@ -474,16 +466,6 @@ public class TransferSubsystem {
         transferServo.setPower(power);
     }
 
-    public void rotateForward() {
-        controlState = TransferControlState.MANUAL;
-        setPower(TransferConfig.FORWARD_POWER);
-    }
-
-    public void rotateReverse() {
-        controlState = TransferControlState.MANUAL;
-        setPower(TransferConfig.REVERSE_POWER);
-    }
-
     public void stop() {
         isAdvancingSlot = false;
         controlState = TransferControlState.IDLE;
@@ -543,7 +525,6 @@ public class TransferSubsystem {
         this.targetPositionTicks = targetTicks;
         this.controlState = TransferControlState.POSITION_PIDF;
         this.posIntegralSum = 0.0;
-        this.lastPosError = 0.0;
         this.pidTimer.reset();
     }
 
@@ -578,7 +559,6 @@ public class TransferSubsystem {
         targetPositionTicks = targetSlot * TransferConfig.TICKS_PER_SLOT;
         controlState = TransferControlState.PREDICTIVE_INTAKE;
         posIntegralSum = 0.0;
-        lastPosError = 0.0;
         pidTimer.reset();
     }
 
@@ -598,7 +578,6 @@ public class TransferSubsystem {
     // --- Slot Advancement Methods (1/4 Full Rotation = 1 Slot) ---
 
     public void advance1Slot(boolean forward) {
-        this.advanceForward = forward;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(forward ? 1.0 : -1.0);
     }
@@ -614,7 +593,6 @@ public class TransferSubsystem {
      * Rotates the transfer forward by 5 slots (1 full rotation + 1/4 rotation) using PIDF position control.
      */
     public void ShootAllBalls() {
-        this.advanceForward = true;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(5.0);
     }
@@ -631,30 +609,12 @@ public class TransferSubsystem {
      * to keep bottom ball from falling out until ready to shoot.
      */
     public void StowBalls() {
-        this.advanceForward = false;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(-0.5);
     }
 
     public boolean IsBusy() {
         return controlState != TransferControlState.IDLE || isAdvancingSlot;
-    }
-
-    /**
-     * Returns the transfer to the zero position (ready to take in first ball) using PIDF position control.
-     */
-    public void ReturnToZeroPosition() {
-        this.advanceForward = false;
-        this.isAdvancingSlot = true;
-        setTargetTicksPIDF(0.0);
-    }
-
-    public boolean isAdvance1SlotComplete() {
-        if (controlState == TransferControlState.IDLE) {
-            isAdvancingSlot = false;
-            return true;
-        }
-        return false;
     }
 
     // --- REV Through Bore Encoder Methods ---

@@ -12,6 +12,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.Utility;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.pedro.Constants;
@@ -20,7 +21,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "PedoPathing Test", group = "Testing")
+@Utility(name = "PedoPathing Test", description = "Drive a simple square")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class _PedroPath_test extends LinearOpMode {
     private Follower follower;

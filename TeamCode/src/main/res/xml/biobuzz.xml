@@ -16,7 +16,6 @@
             <!-- I2C Digital Sensors -->
             <RevColorSensorV3 name="transferColorTop" port="0" bus="0"/>
             <RevColorSensorV3 name="transferColorRight" port="0" bus="1"/>
-            <RevColorSensorV3 name="transferColorBottomBack" port="0" bus="2"/>
             <RevColorSensorV3 name="transferColorBottomFront" port="0" bus="3"/>
 
         </LynxModule>

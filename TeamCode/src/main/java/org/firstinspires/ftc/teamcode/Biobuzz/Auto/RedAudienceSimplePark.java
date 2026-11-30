@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Biobuzz.Auto;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
@@ -52,16 +54,24 @@ public class RedAudienceSimplePark extends LinearOpMode {
         // Pedro 3 Path API: Paths replace PathChain completely
         Path startToPark = line(startPose, parkPose).linear(startPose, parkPose);
 
-
-
         // Build the Ivy Autonomous Command Sequence
         schedule(
                 sequential(
                         instant(matchTimer::reset),
+
+                        // Wait 500ms to allow shooter flywheels to reach target velocity
+                        waitMs(500),
+
+                        // Shoot pre-loaded balls
                         transfer.shootAllBallsCommand(),
 
-                        follow(follower, startToPark),
-
+                        // Drive to park spot while stopping mechanisms in parallel
+                        parallel(
+                                shooter.stopFlywheelsCommand(),
+                                intake.turnOffCommand(),
+                                transfer.stopCommand(),
+                                follow(follower, startToPark)
+                        ),
 
                         // Save final pose for TeleOp
                         instant(() -> MatchConfig.currentPose = follower.pose())
@@ -71,9 +81,15 @@ public class RedAudienceSimplePark extends LinearOpMode {
         waitForStart();
         matchTimer.reset();
 
+        shooter.startFlywheels();
+        shooter.setPollenPosition();
+        shooter.hoodDefaultPosition();
+        intake.depollinatorUp();
+
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
+            transfer.update();
             Scheduler.execute();
         }
     }

@@ -8,20 +8,21 @@ This file tracks the upcoming software tasks.
 - [✅] Update biobuzz.xml with actual locations things are plugged in
 - [✅] Tune new BIOBUZZ robot for PedroPathing
 - [✅] Test PedroPathing example routes
-- [✅] **Move Color sensor logic to separate thread to minimize latency**
-- [✅] **Reduce latency of telemetry messages by slowing them down**
+- [✅] Move Color sensor logic to separate thread to minimize latency
+- [✅] Reduce latency of telemetry messages by slowing them down
 - [✅] Update names of existing Auto routes to show color, plan set (1,2, or 3), and start position
-- [✅] **Test BiobuzzTeleOp for Robot Centric manual drive controls for > 4 minutes**
+- [✅] Test BiobuzzTeleOp for Robot Centric manual drive controls for > 4 minutes
 - [✅] Test BiobuzzTeleOp for Field Centric manual drive controls for > 4 minutes
 - [✅] Add manual ability to change alliance from gamepad1
 - [✅] Add update logic to update the active Hive target info using only robot position and alliance color
 - [✅] Add button to GamePad1 to auto turn the robot (w/ 90 deg offset for shooter) to point at the active hive
-- [ ] (Mary) Test and verify teleOp knows the correct alliance after autonomous
-- [ ] (Mary) Test and verify teleOp knows correct position and heading after autonomous
+- [✅] (Mary) Test and verify teleOp knows correct position and heading after autonomous
+- [✅] (Amelia) Create and Verify MVP parking route for all 4 positions
+- [✅] Verify all autonomous routes saved in turtle format
+- [ ] (Amelia) **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
+- [ ] (Mary) **Test and verify teleOp knows the correct alliance after autonomous**
+- [ ] **Verify / Fix field-centric drive controls to not be backward after autonomous run**
 - [ ] Verify target steering button working
-- [ ] Verify all autonomous routes saved in turtle format
-- [ ] (Amelia) **Create and Verify MVP parking route for all 4 positions**
-- [ ] Create MVP+ routes to shoot 4 balls before parking
 - [ ] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
 - [ ] Create Full Plan 1 RED - Audience route
 - [ ] Create Full Plan 1 RED - TV side route
@@ -38,9 +39,9 @@ This file tracks the upcoming software tasks.
   - [✅] Test depollinator control, determine optimum up/down values for servo
   - [✅] Verify ramp sensors working to detect presence of a ball (nectar or pollen)
   - [✅] Update the de-pollinator up position to be tighter to the chassis
+  - [✅] (Carlos) Test intake gate servos
   - [ ] (Mary) **Verify ramp sensors working to detect difference between Nectar versus Pollen**
-    - Was not working for Red versus Yellow detection, works for BLUE last time tested
-  - [ ] (Carlos) **Test **NEW** intake gate servos**
+    - Was not working for Red versus Yellow detection, worked for BLUE last time tested
   - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
   
 - [ ] **Transfer Subsystem**
@@ -50,19 +51,21 @@ This file tracks the upcoming software tasks.
   - [✅] Test ability to detect presence of a ball (nectar or pollen) in each slot
   - [✅] Test ability to detect difference of color between Nectar or Pollen in each slot
   - [✅] Move auto transfer logic from BiobuzzTeleOp to TransferSubsystem.update() method so can be reused in autonomous routes
-  - [ ] (Shrey and Gianna) **Add PIDF tuning for transfer system rotate CRServo**
-  - [ ] (Shrey and Gianna) Test and verify ability to move **exactly** 1 slot without overshooting
+  - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
+  - [ ] (Shrey and Gianna) **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
   - [ ] Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in each slot
     - For mixed loads will need to auto shoot 1 at a time probably to allow time to switch servo positions 
 
 - [ ] **SHOOTER Subsystem**
-  - [✅] **Fix Shooter Nectar/Pollen Servo in BiobuzzTeleOp**
-  - [ ] Tune shooter nectar/pollen servo positions after next redesign
+  - [✅] Fix Shooter Nectar/Pollen Servo in BiobuzzTeleOp
+  - [ ] (Carlos) **Tune shooter nectar/pollen servo positions**
+  - [ ] (Carlos) **Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java**
   - [ ] Determine best velocities and hood angles for several distances
+    - Update default values in ShooterConfig.java with these values 
     - See if can determine an optimum "curve" algorithm to use for shooting based on distance
       - https://mycurvefit.com/
       - Reference: https://www.youtube.com/watch?v=Ap1lBywv00M (aprilTag distance algorithm but relevant method)
-      - **DOCUMENT this in the log**
+      - DOCUMENT this in the log
   - [ ] Implement curve algorithm for auto setting shooting speeds and hood angles based on distance to target
   - [ ] Integrate turret rotation motor and controls
   - [ ] Implement a PIDF tuner for the turret rotation motor
@@ -82,7 +85,7 @@ This file tracks the upcoming software tasks.
 
 
 ## 📷 Vision & Localization 📷
-- [ ] **Verify camera is working on new BIOBUZZ robot**
+- [ ] Verify camera is working on new BIOBUZZ robot once installed
   - Using the biobuzz.xml config file and the CameraTunerOpMode
   - May need to update biobuzz.xml config file for the actual camera ID**
 - [ ] Determine the correct offset for the camera based on actual install location

@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.Biobuzz.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.commands.Commands.waitUntil;
-import static com.pedropathing.ivy.groups.Groups.sequential;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -199,6 +196,9 @@ public class ShooterSubsystem {
         shooterHood.setPosition(ShooterConfig.SHOOTER_HOOD_MIN);
     }
 
+    public void hoodDefaultPosition() {
+        shooterHood.setPosition(ShooterConfig.SHOOTER_HOOD_DEFAULT);
+    }
     public void setHoodPosition(double position) {
         double hoodPosition = Range.clip(position, ShooterConfig.SHOOTER_HOOD_MIN, ShooterConfig.SHOOTER_HOOD_MAX);
         shooterHood.setPosition(hoodPosition);
