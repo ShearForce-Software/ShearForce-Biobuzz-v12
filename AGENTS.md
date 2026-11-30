@@ -62,10 +62,7 @@ The ShearForce team uses Playstation type gamepad controllers that have the cros
 * **Command Framework**: Autonomous routines use the **Ivy Command Framework** (`com.pedropathing.ivy`).
 * **Non-Blocking Execution**: Ensure `follower.update()` and `transfer.update()` are continuously called inside the main `while (opModeIsActive())` loop alongside `Scheduler.execute()`.
 * **Safety Timeouts**: Any Ivy command that waits on a sensor or mechanism state (e.g. `transfer.shootAllBallsCommand()`, `shooter.firePositionCommand()`) MUST include a safety timeout so jams or missed triggers never freeze the autonomous sequence.
-* **Pose Persistence**: At the end of Autonomous routines, save the final pose to `MatchConfig.currentPose` for seamless TeleOp handoff:
-  ```java
-  instant(() -> MatchConfig.currentPose = follower.pose())
-  ```
+* **Pose Persistence**: At the end of Autonomous routines, save the final pose to `MatchConfig.currentPose` for seamless TeleOp handoff
 
 ---
 

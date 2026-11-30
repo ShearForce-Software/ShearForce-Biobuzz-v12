@@ -181,9 +181,11 @@ public class TransferSubsystem {
         updateRamp();
     }
     private boolean isWrongColor(BallColor color) {
-        if (MatchConfig.isRedAlliance() && color == BallColor.BLUE) return true;
-        if (MatchConfig.isBlueAlliance() && color == BallColor.RED) return true;
-        return false;
+        boolean returnValue = false;
+        if ((MatchConfig.isRedAlliance() && color == BallColor.BLUE) || (MatchConfig.isBlueAlliance() && color == BallColor.RED)) {
+            returnValue = true;
+        }
+        return returnValue;
     }
 
     private void updateRamp() {
@@ -492,17 +494,6 @@ public class TransferSubsystem {
     // --- PIDF Velocity, Position & Predictive Control Methods ---
 
     /**
-     * Starts high-speed forward closed-loop velocity PIDF control for shooting all balls.
-     */
-    public void startShootingVelocityControl() {
-        controlState = TransferControlState.VELOCITY_CONTROL;
-        targetVelocityTicksPerSec = TransferConfig.SHOOT_VELOCITY_TICKS_PER_SEC;
-        velIntegralSum = 0.0;
-        lastVelError = 0.0;
-        pidTimer.reset();
-    }
-
-    /**
      * Rotates the transfer by a specified relative number of slots (1 slot = 2048 ticks) using closed-loop PIDF position control.
      * Snaps target to the nearest exact slot boundary (N * TICKS_PER_SLOT) to prevent error accumulation.
      * Positive slots rotate forward, negative slots rotate in reverse.
@@ -540,26 +531,6 @@ public class TransferSubsystem {
      */
     public double getPositionError() {
         return targetPositionTicks - getRawTicks();
-    }
-
-    /**
-     * Finds the nearest empty slot using color/distance sensors and uses predictive deceleration to reverse and index 1 ball.
-     */
-    public void intakeOneBallPredictive() {
-        int emptySlotIndex = findNearestEmptySlot();
-        if (emptySlotIndex == -1) {
-            stop(); // All slots are full
-            return;
-        }
-
-        double currentTicks = getRawTicks();
-        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
-        double targetSlot = Math.floor(currentSlot) - (emptySlotIndex % 4);
-
-        targetPositionTicks = targetSlot * TransferConfig.TICKS_PER_SLOT;
-        controlState = TransferControlState.PREDICTIVE_INTAKE;
-        posIntegralSum = 0.0;
-        pidTimer.reset();
     }
 
     /**
@@ -641,10 +612,6 @@ public class TransferSubsystem {
         return getRotations() * 360.0;
     }
 
-    public double getRadians() {
-        return getRotations() * 2.0 * Math.PI;
-    }
-
     public double getVelocityTicksPerSec() {
         double vel = encoderMotor.getVelocity();
         return TransferConfig.ENCODER_REVERSED ? -vel : vel;
@@ -704,10 +671,6 @@ public class TransferSubsystem {
         return isSlotOccupied(slot.index);
     }
 
-    public boolean isBallPresent(int slotIndex) {
-        return isSlotOccupied(slotIndex);
-    }
-
     public BallColor detectSlotColor(int slotIndex) {
         switch (slotIndex) {
             case 0: return detectSensorColor(SENSOR_TOP);
@@ -720,26 +683,6 @@ public class TransferSubsystem {
 
     public BallColor detectSlotColor(Slot slot) {
         return detectSlotColor(slot.index);
-    }
-
-    public BallColor detectBallColor(int slotIndex) {
-        return detectSlotColor(slotIndex);
-    }
-
-    public boolean[] getSlotOccupancy() {
-        boolean[] occupancy = new boolean[4];
-        for (int i = 0; i < 4; ++i) {
-            occupancy[i] = isSlotOccupied(i);
-        }
-        return occupancy;
-    }
-
-    public BallColor[] getSlotColors() {
-        BallColor[] colors = new BallColor[4];
-        for (int i = 0; i < 4; ++i) {
-            colors[i] = detectSlotColor(i);
-        }
-        return colors;
     }
 
     public int getBallCount() {
@@ -881,14 +824,6 @@ public class TransferSubsystem {
         frontGateServo.setPosition(TransferConfig.FRONT_GATE_CLOSED_POS);
     }
 
-    public void setFrontGatePosition(double position) {
-        frontGateServo.setPosition(position);
-    }
-
-    public double getFrontGatePosition() {
-        return frontGateServo.getPosition();
-    }
-
     // --- Back Gate Servo Control Methods ---
     public void openBackGate() {
         backGateServo.setPosition(TransferConfig.BACK_GATE_OPEN_POS);
@@ -896,14 +831,6 @@ public class TransferSubsystem {
 
     public void closeBackGate() {
         backGateServo.setPosition(TransferConfig.BACK_GATE_CLOSE_POS);
-    }
-
-    public void setBackGatePosition(double position) {
-        backGateServo.setPosition(position);
-    }
-
-    public double getBackGatePosition() {
-        return backGateServo.getPosition();
     }
 
 }

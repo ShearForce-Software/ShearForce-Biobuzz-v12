@@ -233,10 +233,6 @@ public class ShooterSubsystem {
 
     // --- Ivy Command Generators ---
 
-    public Command startFlywheelsCommand() {
-        return instant(this::startFlywheels);
-    }
-
     public Command stopFlywheelsCommand() {
         return instant(this::stopFlywheels);
     }
