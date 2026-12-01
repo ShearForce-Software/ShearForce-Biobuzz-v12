@@ -105,7 +105,7 @@ public class ShooterTuningOpMode extends LinearOpMode {
 
         // Start flywheels initially
         shooter.startFlywheels();
-        shooter.hoodMinPosition();
+        shooter.hoodDefaultPosition();
 
         while (opModeIsActive()) {
             // Update subsystem states
