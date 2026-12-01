@@ -62,15 +62,16 @@ public class TransferSubsystem {
         POSITION_PIDF      // Closed-loop PIDF positioning to exact target ticks/slots
     }
 
-    // Sensor Index Constants (0 to 4: Transfer, 5 to 6: Intake Ramp)
+    // Sensor Index Constants (0 to 3: Transfer, 4 to 5: Intake Ramp)
     public static final int SENSOR_TOP = 0;
     public static final int SENSOR_LEFT = 1;
     public static final int SENSOR_RIGHT = 2;
+    public static final int SENSOR_BOTTOM_FRONT = 3;
+    @Deprecated
     public static final int SENSOR_BOTTOM_BACK = 3;
-    public static final int SENSOR_BOTTOM_FRONT = 4;
-    public static final int SENSOR_RAMP_BACK = 5;
-    public static final int SENSOR_RAMP_FRONT = 6;
-    public static final int SENSOR_COUNT = 7;
+    public static final int SENSOR_RAMP_BACK = 4;
+    public static final int SENSOR_RAMP_FRONT = 5;
+    public static final int SENSOR_COUNT = 6;
 
     private final CRServo transferServo;
 
@@ -98,8 +99,6 @@ public class TransferSubsystem {
 
     // Advance 1 slot tracking
     private boolean isAdvancingSlot = false;
-    private boolean advanceForward = true;
-    private double targetEncoderTicks = 0.0;
 
     // Software PIDF Controller State
     private TransferControlState controlState = TransferControlState.IDLE;
@@ -108,7 +107,6 @@ public class TransferSubsystem {
     private double velIntegralSum = 0.0;
     private double lastVelError = 0.0;
     private double posIntegralSum = 0.0;
-    private double lastPosError = 0.0;
     private final ElapsedTime pidTimer = new ElapsedTime();
 
     private final IntakeSubsystem intake;
@@ -122,6 +120,7 @@ public class TransferSubsystem {
 
         // Continuous Rotation Servo
         transferServo = hardwareMap.get(CRServo.class, TransferConfig.SERVO_NAME);
+        transferServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Position Servo for Front Gate
         frontGateServo = hardwareMap.get(Servo.class, TransferConfig.FRONT_GATE_SERVO);
@@ -145,12 +144,11 @@ public class TransferSubsystem {
             sensorFailureCounts[i] = 0;
         }
 
-        // Hardware map all 7 color / distance sensors (5 transfer + 2 intake ramp)
+        // Hardware map all 6 color / distance sensors (4 transfer + 2 intake ramp)
         String[] sensorNames = {
                 TransferConfig.COLOR_SENSOR_TOP_NAME,
                 TransferConfig.COLOR_SENSOR_LEFT_NAME,
                 TransferConfig.COLOR_SENSOR_RIGHT_NAME,
-                TransferConfig.COLOR_SENSOR_BOTTOM_BACK_NAME,
                 TransferConfig.COLOR_SENSOR_BOTTOM_FRONT_NAME,
                 TransferConfig.COLOR_SENSOR_RAMP_BACK_NAME,
                 TransferConfig.COLOR_SENSOR_RAMP_FRONT_NAME
@@ -178,28 +176,53 @@ public class TransferSubsystem {
      * Call inside your OpMode loop to monitor sensors, PIDF calculations, and slot advancement.
      */
     public void update() {
-        //UpdateColorSensors();
-        updateAutoTransferLogic();
-
-        updateRamp();
-
         updateTransferPositionAndVelocity();
-
+        updateAutoTransferLogic();
+        updateRamp();
     }
+    private boolean isWrongColor(BallColor color) {
+        boolean returnValue = false;
+        if ((MatchConfig.isRedAlliance() && color == BallColor.BLUE) || (MatchConfig.isBlueAlliance() && color == BallColor.RED)) {
+            returnValue = true;
+        }
+        return returnValue;
+    }
+
     private void updateRamp() {
-        if (isRampFrontBallPresent() && getBallCount() < 4) {
-            openFrontGate();
-            closeBackGate();
-        } else if (isRampBackBallPresent() && getBallCount() < 4) {
-            openBackGate();
-            closeFrontGate();
-        } else if ((isRampFrontBallPresent() || isRampBackBallPresent()) && isFull()) {
+        BallColor frontColor = detectRampFrontColor();
+        BallColor backColor = detectRampBackColor();
+
+        boolean wrongColorFront = isRampFrontBallPresent() && isWrongColor(frontColor);
+        boolean wrongColorBack = isRampBackBallPresent() && isWrongColor(backColor);
+
+        // 1. REJECT: Wrong color ball detected at front or back ramp -> eject ball
+        if (wrongColorFront || wrongColorBack) {
             closeFrontGate();
             closeBackGate();
             if (intake != null) {
                 intake.reverse();
             }
-        } else {
+        }
+        // 2. ACCEPT FRONT: Valid ball at front ramp and transfer not full
+        else if (isRampFrontBallPresent() && getBallCount() < 4) {
+            openFrontGate();
+            closeBackGate();
+        }
+        // 3. ACCEPT BACK: Valid ball at back ramp and transfer not full
+        else if (isRampBackBallPresent() && getBallCount() < 4) {
+            openBackGate();
+            closeFrontGate();
+        }
+        // 4. FULL: Ball at ramp but transfer is full (4 balls) -> eject extra ball
+        else if ((isRampFrontBallPresent() || isRampBackBallPresent()) && isFull()) {
+            closeFrontGate();
+            closeBackGate();
+            if (intake != null) {
+                intake.reverse();
+            }
+        }
+        // 5. DEFAULT: keep gates closed
+        else {
             closeFrontGate();
             closeBackGate();
         }
@@ -213,7 +236,7 @@ public class TransferSubsystem {
                 // if transfer is not already in progress
                 if (!IsBusy()) {
                     // if a ball is in the bottom slot
-                    if (isSlotOccupied(SENSOR_BOTTOM_FRONT) || isSlotOccupied(SENSOR_BOTTOM_BACK)) {
+                    if (isSlotOccupied(SENSOR_BOTTOM_FRONT)) {
                         // if intake is already full then we are controlling too many balls!!!
                         if (isFull()) {
                             StowBalls();
@@ -267,7 +290,6 @@ public class TransferSubsystem {
                 double posError = targetPositionTicks - currentTicks;
                 posIntegralSum += posError * dt;
                 if (Math.abs(posError) < 15.0) posIntegralSum = 0.0; // Anti-windup clamping
-                lastPosError = posError;
 
                 double pTerm = TransferConfig.POSITION_P * posError;
                 double iTerm = TransferConfig.POSITION_I * posIntegralSum;
@@ -276,17 +298,15 @@ public class TransferSubsystem {
                 // eliminating overshoot regardless of ball load
                 double dTerm = -TransferConfig.POSITION_D * currentVelocity;
                 // Static friction feedforward offset (kF)
-                // this value is used to overcome CR Servo breakaway static friction
-                double fTerm = Math.signum(posError) * TransferConfig.POSITION_F;
+                // Zero feedforward inside deadband window (<= 25 ticks) to prevent hunting/forced movement
+                double fTerm = (Math.abs(posError) <= 25.0) ? 0.0 : Math.signum(posError) * TransferConfig.POSITION_F;
 
                 double outputPower = pTerm + iTerm + dTerm + fTerm;
                 outputPower = Range.clip(outputPower, -1.0, 1.0);
 
-                // Dual settling condition (Position error <= 25.0 ticks AND velocity <= 50.0 ticks/sec)
-                // this logic requires the target disc to be within target tolerance AND moving slowly before declaring completion
-                if (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 50.0) {
+                // Dual settling condition: position error <= 25.0 ticks AND velocity <= 100.0 ticks/sec, or error <= 15.0 ticks
+                if (Math.abs(posError) <= 15.0 || (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 100.0)) {
                     stop();
-                    controlState = TransferControlState.IDLE;
                 } else {
                     setPower(outputPower);
                 }
@@ -306,7 +326,6 @@ public class TransferSubsystem {
                     double posError = targetPositionTicks - currentTicks;
                     posIntegralSum += posError * dt;
                     if (Math.abs(posError) < 15.0) posIntegralSum = 0.0;
-                    lastPosError = posError;
 
                     double pTerm = TransferConfig.POSITION_P * posError;
                     double iTerm = TransferConfig.POSITION_I * posIntegralSum;
@@ -324,9 +343,6 @@ public class TransferSubsystem {
             case IDLE:
             case MANUAL:
             default:
-                if (isAdvancingSlot) {
-                    isAdvance1SlotComplete();
-                }
                 break;
         }
     }
@@ -452,20 +468,15 @@ public class TransferSubsystem {
         transferServo.setPower(power);
     }
 
-    public void rotateForward() {
-        controlState = TransferControlState.MANUAL;
-        setPower(TransferConfig.FORWARD_POWER);
-    }
-
-    public void rotateReverse() {
-        controlState = TransferControlState.MANUAL;
-        setPower(TransferConfig.REVERSE_POWER);
-    }
-
     public void stop() {
         isAdvancingSlot = false;
         controlState = TransferControlState.IDLE;
         setPower(TransferConfig.STOP_POWER);
+        // Clear cached transfer sensor detections upon stopping to prevent stale auto-transfer triggers
+        for (int i = 0; i <= SENSOR_BOTTOM_FRONT; i++) {
+            cachedBallPresent[i] = false;
+            cachedBallColor[i] = BallColor.NONE;
+        }
     }
 
     public boolean isRotating() {
@@ -481,17 +492,6 @@ public class TransferSubsystem {
     }
 
     // --- PIDF Velocity, Position & Predictive Control Methods ---
-
-    /**
-     * Starts high-speed forward closed-loop velocity PIDF control for shooting all balls.
-     */
-    public void startShootingVelocityControl() {
-        controlState = TransferControlState.VELOCITY_CONTROL;
-        targetVelocityTicksPerSec = TransferConfig.SHOOT_VELOCITY_TICKS_PER_SEC;
-        velIntegralSum = 0.0;
-        lastVelError = 0.0;
-        pidTimer.reset();
-    }
 
     /**
      * Rotates the transfer by a specified relative number of slots (1 slot = 2048 ticks) using closed-loop PIDF position control.
@@ -516,7 +516,6 @@ public class TransferSubsystem {
         this.targetPositionTicks = targetTicks;
         this.controlState = TransferControlState.POSITION_PIDF;
         this.posIntegralSum = 0.0;
-        this.lastPosError = 0.0;
         this.pidTimer.reset();
     }
 
@@ -535,27 +534,6 @@ public class TransferSubsystem {
     }
 
     /**
-     * Finds the nearest empty slot using color/distance sensors and uses predictive deceleration to reverse and index 1 ball.
-     */
-    public void intakeOneBallPredictive() {
-        int emptySlotIndex = findNearestEmptySlot();
-        if (emptySlotIndex == -1) {
-            stop(); // All slots are full
-            return;
-        }
-
-        double currentTicks = getRawTicks();
-        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
-        double targetSlot = Math.floor(currentSlot) - (emptySlotIndex % 4);
-
-        targetPositionTicks = targetSlot * TransferConfig.TICKS_PER_SLOT;
-        controlState = TransferControlState.PREDICTIVE_INTAKE;
-        posIntegralSum = 0.0;
-        lastPosError = 0.0;
-        pidTimer.reset();
-    }
-
-    /**
      * Finds the first empty slot index (0 to 3) based on the stationary color/distance sensors.
      * Returns -1 if all 4 slots are occupied.
      */
@@ -571,7 +549,6 @@ public class TransferSubsystem {
     // --- Slot Advancement Methods (1/4 Full Rotation = 1 Slot) ---
 
     public void advance1Slot(boolean forward) {
-        this.advanceForward = forward;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(forward ? 1.0 : -1.0);
     }
@@ -587,7 +564,6 @@ public class TransferSubsystem {
      * Rotates the transfer forward by 5 slots (1 full rotation + 1/4 rotation) using PIDF position control.
      */
     public void ShootAllBalls() {
-        this.advanceForward = true;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(5.0);
     }
@@ -604,30 +580,12 @@ public class TransferSubsystem {
      * to keep bottom ball from falling out until ready to shoot.
      */
     public void StowBalls() {
-        this.advanceForward = false;
         this.isAdvancingSlot = true;
         rotateSlotsPIDF(-0.5);
     }
 
     public boolean IsBusy() {
         return controlState != TransferControlState.IDLE || isAdvancingSlot;
-    }
-
-    /**
-     * Returns the transfer to the zero position (ready to take in first ball) using PIDF position control.
-     */
-    public void ReturnToZeroPosition() {
-        this.advanceForward = false;
-        this.isAdvancingSlot = true;
-        setTargetTicksPIDF(0.0);
-    }
-
-    public boolean isAdvance1SlotComplete() {
-        if (controlState == TransferControlState.IDLE) {
-            isAdvancingSlot = false;
-            return true;
-        }
-        return false;
     }
 
     // --- REV Through Bore Encoder Methods ---
@@ -652,10 +610,6 @@ public class TransferSubsystem {
 
     public double getDegrees() {
         return getRotations() * 360.0;
-    }
-
-    public double getRadians() {
-        return getRotations() * 2.0 * Math.PI;
     }
 
     public double getVelocityTicksPerSec() {
@@ -708,8 +662,7 @@ public class TransferSubsystem {
             case 0: return isSensorDetectingBall(SENSOR_TOP);
             case 1: return isSensorDetectingBall(SENSOR_LEFT);
             case 2: return isSensorDetectingBall(SENSOR_RIGHT);
-            case 3: return isSensorDetectingBall(SENSOR_BOTTOM_BACK);
-            case 4: return isSensorDetectingBall(SENSOR_BOTTOM_FRONT);
+            case 3: return isSensorDetectingBall(SENSOR_BOTTOM_FRONT);
             default: return false;
         }
     }
@@ -718,49 +671,18 @@ public class TransferSubsystem {
         return isSlotOccupied(slot.index);
     }
 
-    public boolean isBallPresent(int slotIndex) {
-        return isSlotOccupied(slotIndex);
-    }
-
     public BallColor detectSlotColor(int slotIndex) {
         switch (slotIndex) {
             case 0: return detectSensorColor(SENSOR_TOP);
             case 1: return detectSensorColor(SENSOR_LEFT);
             case 2: return detectSensorColor(SENSOR_RIGHT);
-            case 3:
-                if (isSensorDetectingBall(SENSOR_BOTTOM_BACK)) {
-                    return detectSensorColor(SENSOR_BOTTOM_BACK);
-                } else if (isSensorDetectingBall(SENSOR_BOTTOM_FRONT)) {
-                    return detectSensorColor(SENSOR_BOTTOM_FRONT);
-                } else {
-                    return detectSensorColor(SENSOR_BOTTOM_BACK);
-                }
+            case 3: return detectSensorColor(SENSOR_BOTTOM_FRONT);
             default: return BallColor.NONE;
         }
     }
 
     public BallColor detectSlotColor(Slot slot) {
         return detectSlotColor(slot.index);
-    }
-
-    public BallColor detectBallColor(int slotIndex) {
-        return detectSlotColor(slotIndex);
-    }
-
-    public boolean[] getSlotOccupancy() {
-        boolean[] occupancy = new boolean[4];
-        for (int i = 0; i < 4; ++i) {
-            occupancy[i] = isSlotOccupied(i);
-        }
-        return occupancy;
-    }
-
-    public BallColor[] getSlotColors() {
-        BallColor[] colors = new BallColor[4];
-        for (int i = 0; i < 4; ++i) {
-            colors[i] = detectSlotColor(i);
-        }
-        return colors;
     }
 
     public int getBallCount() {
@@ -902,14 +824,6 @@ public class TransferSubsystem {
         frontGateServo.setPosition(TransferConfig.FRONT_GATE_CLOSED_POS);
     }
 
-    public void setFrontGatePosition(double position) {
-        frontGateServo.setPosition(position);
-    }
-
-    public double getFrontGatePosition() {
-        return frontGateServo.getPosition();
-    }
-
     // --- Back Gate Servo Control Methods ---
     public void openBackGate() {
         backGateServo.setPosition(TransferConfig.BACK_GATE_OPEN_POS);
@@ -917,14 +831,6 @@ public class TransferSubsystem {
 
     public void closeBackGate() {
         backGateServo.setPosition(TransferConfig.BACK_GATE_CLOSE_POS);
-    }
-
-    public void setBackGatePosition(double position) {
-        backGateServo.setPosition(position);
-    }
-
-    public double getBackGatePosition() {
-        return backGateServo.getPosition();
     }
 
 }

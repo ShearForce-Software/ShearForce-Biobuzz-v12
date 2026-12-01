@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Biobuzz.Auto;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -39,6 +40,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
  * - Pose persistence across Autonomous and TeleOp transitions via MatchConfig
  */
 @Autonomous(name = "ExampleRedAuto", group = "Testing", preselectTeleOp = "BIOBUZZ TeleOp")
+@Disabled
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class _ExampleRedAuto extends LinearOpMode {
     private Follower follower;
@@ -110,6 +112,9 @@ public class _ExampleRedAuto extends LinearOpMode {
         schedule(
                 sequential(
                         instant(matchTimer::reset),
+
+                        // Wait 500ms to allow shooter flywheels to reach target velocity
+                        waitMs(500),
 
                         // 1. Shoot preloaded balls into audience side red hive using PIDF position control
                         transfer.shootAllBallsCommand(),
@@ -183,6 +188,8 @@ public class _ExampleRedAuto extends LinearOpMode {
 
         shooter.startFlywheels();
         shooter.setPollenPosition();
+        shooter.hoodDefaultPosition();
+        intake.depollinatorUp();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {

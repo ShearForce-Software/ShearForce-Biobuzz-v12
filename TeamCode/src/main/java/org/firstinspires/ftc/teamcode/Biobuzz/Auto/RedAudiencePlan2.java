@@ -13,16 +13,21 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
 @Autonomous(name = "redAudiencePlan2", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Disabled
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class RedAudiencePlan2 extends LinearOpMode {
     //For Sharing-plan-2
@@ -31,8 +36,13 @@ public class RedAudiencePlan2 extends LinearOpMode {
     public void runOpMode() {
         Scheduler.reset();
 
+        MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
+
         // Instantiate subsystems
         follower = Constants.create(hardwareMap);
+        IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
@@ -63,7 +73,7 @@ public class RedAudiencePlan2 extends LinearOpMode {
                         instant(matchTimer::reset),
 
                         // Segment 1: Shoot preload and drive to garden and collect pollen
-                        waitMs(1500),
+                        transfer.shootAllBallsCommand(),
                         follow(follower, driveToGarden),
                         follow(follower, collectFromGarden),
                         waitMs(500),
@@ -72,13 +82,14 @@ public class RedAudiencePlan2 extends LinearOpMode {
                         // Segment 2: Drive out of garden and back to shoot pose
                         follow(follower, leaveGarden),
                         follow(follower, driveToShoot),
-                        waitMs(1000),
+                        transfer.shootAllBallsCommand(),
 
 
                         // Segment 3: drive to the flower and collect pollen then drive back to the shoot pose
                         follow(follower, driveToFlower),
                         waitMs(1000),
                         follow(follower, flowerToShoot),
+                        transfer.shootAllBallsCommand(),
 
 
                         // Save final pose for TeleOp
@@ -86,13 +97,22 @@ public class RedAudiencePlan2 extends LinearOpMode {
                 )
         );
 
+        // Start non-blocking background thread for color sensor updates
+        transfer.startColorSensorThread();
+
         waitForStart();
         matchTimer.reset();
+
+        shooter.startFlywheels();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
+            transfer.update();
             Scheduler.execute();
         }
+
+        // Clean up background thread on exit
+        transfer.stopColorSensorThread();
     }
 }

@@ -12,16 +12,21 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.pedro.Constants;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
 @Autonomous(name = "RED plan3 Audience Side", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Disabled
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class red_plan3_Audience_side extends LinearOpMode {
     private Follower follower;
@@ -34,6 +39,9 @@ public class red_plan3_Audience_side extends LinearOpMode {
 
         // Instantiate subsystems
         follower = Constants.create(hardwareMap);
+        IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
@@ -62,24 +70,22 @@ public class red_plan3_Audience_side extends LinearOpMode {
         schedule(
                 sequential(
                         instant(matchTimer::reset),
-                        // Spin up the flywheels
-
 
                         // Segment 1: Drive to Shoot 1 & Shoot
                         follow(follower, driveToShoot1),
-                        waitMs(1000),
+                        transfer.shootAllBallsCommand(),
 
 
                         // Segment 2: Drive to Shoot 2 & Shoot
-                       follow(follower, driveToGarden),
+                        follow(follower, driveToGarden),
                         follow(follower, driveToShoot2),
-                       waitMs(1000),
+                        transfer.shootAllBallsCommand(),
                         follow(follower,retreat),
 
                         // Segment 3: Drive to opposite side
                         follow(follower, driveToEnd),
                         follow(follower, driveToShoot3),
-                        waitMs(1000),
+                        transfer.shootAllBallsCommand(),
                         follow(follower, retreat2),
 
                         // Segment 4: Drive to Park
@@ -91,13 +97,22 @@ public class red_plan3_Audience_side extends LinearOpMode {
                 )
         );
 
+        // Start non-blocking background thread for color sensor updates
+        transfer.startColorSensorThread();
+
         waitForStart();
         matchTimer.reset();
+
+        shooter.startFlywheels();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
+            transfer.update();
             Scheduler.execute();
         }
+
+        // Clean up background thread on exit
+        transfer.stopColorSensorThread();
     }
 }

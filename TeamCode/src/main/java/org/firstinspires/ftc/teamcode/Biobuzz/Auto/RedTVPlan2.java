@@ -15,6 +15,7 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -28,6 +29,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 // Static Ivy Command Structure Imports
 
 @Autonomous(name = "redTVPlan2", group = "Red_TV_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Disabled
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class RedTVPlan2 extends LinearOpMode {
     //For Sharing-plan-2
@@ -100,13 +102,22 @@ public class RedTVPlan2 extends LinearOpMode {
                 )
         );
 
+        // Start non-blocking background thread for color sensor updates
+        transfer.startColorSensorThread();
+
         waitForStart();
         matchTimer.reset();
+
+        shooter.startFlywheels();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
+            transfer.update();
             Scheduler.execute();
         }
+
+        // Clean up background thread on exit
+        transfer.stopColorSensorThread();
     }
 }
