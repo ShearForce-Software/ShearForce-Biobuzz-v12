@@ -318,7 +318,7 @@ public class BiobuzzTeleOp extends OpMode {
         // Manual Transfer / Load (Right Bumper)
         if (gamepad2.rightBumperWasPressed()) {
             if (!gamepad2.share) {
-                transfer.Load1Ball();
+                transfer.rotateSlotsPIDF(1.0);
             } else {
                 transfer.StowBalls();
             }

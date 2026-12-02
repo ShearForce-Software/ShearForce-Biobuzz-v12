@@ -25,13 +25,13 @@ public class ShooterConfig {
     public static double VELOCITY_TOLERANCE = 25.0; // ~53 RPM tolerance
 
     public static double SHOOTER_SERVO_SHOOT_NECTAR_POSITION = 1.0;
-    public static double SHOOTER_SERVO_SHOOT_POLLEN_POSITION = 0.5;
+    public static double SHOOTER_SERVO_SHOOT_POLLEN_POSITION = 0.6;
     public static double SHOOTER_HOOD_MIN = 0.0;
-    public static double SHOOTER_HOOD_DEFAULT = 0.3;  //TODO test and find this value for autonomous opModes shooting from wall
+    public static double SHOOTER_HOOD_DEFAULT = 0.35;  //TODO test and find this value for autonomous opModes shooting from wall
     public static double SHOOTER_HOOD_MAX = 0.8;
 
 
-    public static double DEFAULT_HIGH_VELOCITY = 1160.0;
+    public static double DEFAULT_HIGH_VELOCITY = 1010.0;
     public static double DEFAULT_LOW_VELOCITY = 500.0;
 
     // Private constructor prevents instantiation

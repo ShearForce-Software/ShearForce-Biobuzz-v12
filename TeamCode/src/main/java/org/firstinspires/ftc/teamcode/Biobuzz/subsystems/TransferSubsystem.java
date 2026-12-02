@@ -302,10 +302,12 @@ public class TransferSubsystem {
                 double fTerm = (Math.abs(posError) <= 25.0) ? 0.0 : Math.signum(posError) * TransferConfig.POSITION_F;
 
                 double outputPower = pTerm + iTerm + dTerm + fTerm;
-                outputPower = Range.clip(outputPower, -1.0, 1.0);
+                outputPower = Range.clip(outputPower, -1.0, 0.25);
 
-                // Dual settling condition: position error <= 25.0 ticks AND velocity <= 100.0 ticks/sec, or error <= 15.0 ticks
-                if (Math.abs(posError) <= 15.0 || (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 100.0)) {
+                // Settling conditions to declare completion
+                if (Math.abs(posError) <= 15.0
+                        || (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 100.0)
+                        || (Math.abs(posError) <= 50.0 && Math.abs(currentVelocity) <= 20.0)) {
                     stop();
                 } else {
                     setPower(outputPower);
@@ -501,9 +503,10 @@ public class TransferSubsystem {
      * @param numberOfSlots Number of slots to rotate (e.g. 1.0, 0.5, -1.0).
      */
     public void rotateSlotsPIDF(double numberOfSlots) {
-        double currentTicks = getRawTicks();
-        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
-        double targetSlot = Math.round(currentSlot) + numberOfSlots;
+        this.isAdvancingSlot = true;
+        double baseTicks = (controlState == TransferControlState.POSITION_PIDF) ? targetPositionTicks : getRawTicks();
+        double baseSlot = Math.round(baseTicks / TransferConfig.TICKS_PER_SLOT);
+        double targetSlot = baseSlot + numberOfSlots;
         setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
     }
 

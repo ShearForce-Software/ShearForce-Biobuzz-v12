@@ -37,7 +37,7 @@ FTC Dashboard Instructions:
 5. Controls Summary:
    - G1 Cross (A): Feed/Shoot 1 Ball (Rotate Transfer 1 Slot Forward)
    - G1 Left Trigger / G2 Left Bumper: Shoot All Balls (Rotate Transfer 5 Slots Forward)
-   - G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)
+   - G1 Right Trigger: Toggle Pollen / Nectar Servo Position
    - G1 Circle (B): Toggle Flywheels ON / OFF
    - G1 Triangle (Y): Toggle Target Speed (Low / High Velocity)
    - G1 Square (X): Cycle PIDF Adjustment Step Size
@@ -64,7 +64,10 @@ public class ShooterTuningOpMode extends LinearOpMode {
     private boolean lastRightStickUp2 = false;
     private boolean lastRightStickDown2 = false;
 
-    private final double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
+    private boolean lastRightTrigger = false;
+    private boolean isPollenMode = false;
+
+    private final double[] stepSizes = {10.0, 1.0, 0.05, 0.001, 0.0001};
     private int stepIndex = 1;
 
     @Override
@@ -85,7 +88,7 @@ public class ShooterTuningOpMode extends LinearOpMode {
         telemetry.addLine("--------------------------------------------------");
         telemetry.addLine("G1 Cross (A): Shoot 1 Ball (Rotate Transfer 1 Slot Forward)");
         telemetry.addLine("G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)");
-        telemetry.addLine("G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)");
+        telemetry.addLine("G1 Right Trigger: Toggle Pollen / Nectar Servo Position");
         telemetry.addLine("G1 Circle (B): Toggle Flywheels ON / OFF");
         telemetry.addLine("G1 Triangle (Y): Toggle Low / High Target Speed");
         telemetry.addLine("G1 Square (X): Cycle PIDF Step Size");
@@ -136,8 +139,14 @@ public class ShooterTuningOpMode extends LinearOpMode {
 
             // --- SHOOTER SERVO FEED POSITION CONTROLS ---
 
-            // Right Trigger: Pollen position when pressed, Nectar position when released
-            if (gamepad1.right_trigger > 0.1) {
+            // Right Trigger: Toggle between Pollen and Nectar positions
+            boolean currentRightTrigger = gamepad1.right_trigger > 0.2;
+            if (currentRightTrigger && !lastRightTrigger) {
+                isPollenMode = !isPollenMode;
+            }
+            lastRightTrigger = currentRightTrigger;
+
+            if (isPollenMode) {
                 shooter.setPollenPosition();
             } else {
                 shooter.setNectarPosition();
@@ -199,9 +208,9 @@ public class ShooterTuningOpMode extends LinearOpMode {
             boolean currentLeftStickDown = gamepad1.left_stick_y > 0.1;
 
             if (currentLeftStickUp && !lastLeftStickUp) {
-                ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION + 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION + 0.01, 0.0, 1.0);
             } else if (currentLeftStickDown && !lastLeftStickDown) {
-                ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION - 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION - 0.01, 0.0, 1.0);
             }
             lastLeftStickUp = currentLeftStickUp;
             lastLeftStickDown = currentLeftStickDown;
@@ -210,9 +219,9 @@ public class ShooterTuningOpMode extends LinearOpMode {
             boolean currentRightStickDown = gamepad1.right_stick_y > 0.1;
 
             if (currentRightStickUp && !lastRightStickUp) {
-                ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION + 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION + 0.05, 0.0, 1.0);
             } else if (currentRightStickDown && !lastRightStickDown) {
-                ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION - 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION = Range.clip(ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION - 0.05, 0.0, 1.0);
             }
             lastRightStickUp = currentRightStickUp;
             lastRightStickDown = currentRightStickDown;
@@ -223,10 +232,10 @@ public class ShooterTuningOpMode extends LinearOpMode {
             boolean currentLeftStickDown2 = gamepad2.left_stick_y > 0.1;
 
             if (currentLeftStickUp2 && !lastLeftStickUp2) {
-                ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX + 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX + 0.05, 0.0, 1.0);
                 shooter.hoodMaxPosition();
             } else if (currentLeftStickDown2 && !lastLeftStickDown2) {
-                ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX - 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_HOOD_MAX = Range.clip(ShooterConfig.SHOOTER_HOOD_MAX - 0.05, 0.0, 1.0);
                 shooter.hoodMaxPosition();
             }
             lastLeftStickUp2 = currentLeftStickUp2;
@@ -236,10 +245,10 @@ public class ShooterTuningOpMode extends LinearOpMode {
             boolean currentRightStickDown2 = gamepad2.right_stick_y > 0.1;
 
             if (currentRightStickUp2 && !lastRightStickUp2) {
-                ShooterConfig.SHOOTER_HOOD_MIN = Range.clip(ShooterConfig.SHOOTER_HOOD_MIN + 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_HOOD_MIN = Range.clip(ShooterConfig.SHOOTER_HOOD_MIN + 0.05, 0.0, 1.0);
                 shooter.hoodMinPosition();
             } else if (currentRightStickDown2 && !lastRightStickDown2) {
-                ShooterConfig.SHOOTER_HOOD_MIN = Range.clip(ShooterConfig.SHOOTER_HOOD_MIN - 0.1, 0.0, 1.0);
+                ShooterConfig.SHOOTER_HOOD_MIN = Range.clip(ShooterConfig.SHOOTER_HOOD_MIN - 0.05, 0.0, 1.0);
                 shooter.hoodMinPosition();
             }
             lastRightStickUp2 = currentRightStickUp2;
@@ -269,7 +278,7 @@ public class ShooterTuningOpMode extends LinearOpMode {
             telemetry.addData("At Speed", atSpeedMsg.toString());
             telemetry.addData("Flywheels Status", flywheelsMsg.toString());
             telemetry.addData("Transfer State", "Power: %.2f | Raw Ticks: %.0f", transfer.getPower(), transfer.getRawTicks());
-            telemetry.addData("Pollen/Nectar Servos", "Pollen: %.2f | Nectar: %.2f", ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION, ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION);
+            telemetry.addData("Pollen/Nectar Servos", "Mode: %s | Pollen: %.2f | Nectar: %.2f", isPollenMode ? "POLLEN" : "NECTAR", ShooterConfig.SHOOTER_SERVO_SHOOT_POLLEN_POSITION, ShooterConfig.SHOOTER_SERVO_SHOOT_NECTAR_POSITION);
             telemetry.addData("Hood Servos", "MAX: %.2f | MIN: %.2f", ShooterConfig.SHOOTER_HOOD_MAX, ShooterConfig.SHOOTER_HOOD_MIN);
             telemetry.addData("PIDF P Gain", "%.4f (G1 D-Pad Up/Down)", ShooterConfig.P);
             telemetry.addData("PIDF F Gain", "%.4f (G1 D-Pad Left/Right)", ShooterConfig.F);
@@ -279,7 +288,7 @@ public class ShooterTuningOpMode extends LinearOpMode {
             telemetry.addLine("=== Shooter PIDF & Transfer Tuner CONTROLS ===");
             telemetry.addLine("G1 Cross (A): Feed/Shoot 1 Ball (Rotate Transfer 1 Slot Forward)");
             telemetry.addLine("G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)");
-            telemetry.addLine("G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)");
+            telemetry.addLine("G1 Right Trigger: Toggle Pollen / Nectar Servo Position");
             telemetry.addLine("G1 Circle (B): Toggle Flywheels ON / OFF");
             telemetry.addLine("G1 Triangle (Y): Toggle Target Speed (Low / High Velocity)");
             telemetry.addLine("G1 Square (X): Cycle PIDF Adjustment Step Size");
