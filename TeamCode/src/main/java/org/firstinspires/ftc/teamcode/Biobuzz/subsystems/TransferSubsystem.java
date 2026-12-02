@@ -503,11 +503,19 @@ public class TransferSubsystem {
      * @param numberOfSlots Number of slots to rotate (e.g. 1.0, 0.5, -1.0).
      */
     public void rotateSlotsPIDF(double numberOfSlots) {
+        double currentTicks = getRawTicks();
+        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
+        double targetSlot = Math.round(currentSlot) + numberOfSlots;
+        setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
+
+        /*
         this.isAdvancingSlot = true;
         double baseTicks = (controlState == TransferControlState.POSITION_PIDF) ? targetPositionTicks : getRawTicks();
         double baseSlot = Math.round(baseTicks / TransferConfig.TICKS_PER_SLOT);
         double targetSlot = baseSlot + numberOfSlots;
         setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
+
+         */
     }
 
     /**
