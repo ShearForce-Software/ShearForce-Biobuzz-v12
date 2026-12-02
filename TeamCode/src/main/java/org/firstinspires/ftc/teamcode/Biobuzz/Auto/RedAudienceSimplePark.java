@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.Biobuzz.Auto;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
-import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
@@ -45,7 +44,7 @@ public class RedAudienceSimplePark extends LinearOpMode {
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
-        Pose startPose = new Pose(31, 10, Math.toRadians(180));
+        Pose startPose = new Pose(55, 10, Math.toRadians(180));
         Pose parkPose = new Pose(15, 98, Math.toRadians(180));
 
         // Set starting pose
@@ -59,11 +58,6 @@ public class RedAudienceSimplePark extends LinearOpMode {
                 sequential(
                         instant(matchTimer::reset),
 
-                        // Wait 500ms to allow shooter flywheels to reach target velocity
-                        waitMs(500),
-
-                        // Shoot pre-loaded balls
-                        transfer.shootAllBallsCommand(),
 
                         // Drive to park spot while stopping mechanisms in parallel
                         parallel(
