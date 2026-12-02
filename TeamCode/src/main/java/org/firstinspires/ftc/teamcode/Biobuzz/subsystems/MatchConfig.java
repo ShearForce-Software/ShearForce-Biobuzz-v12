@@ -110,4 +110,20 @@ public class MatchConfig {
         // Allow field bounds -144 to +144 to safely accommodate standard field boundaries
         return (Math.abs(x) <= 144.0 && Math.abs(y) <= 144.0);
     }
+
+    /**
+     * Updates the active Hive state in MatchConfig based on the robot's field Y position
+     * when camera vision tracking is unavailable or disabled.
+     * If the robot's Y position is greater than 72.0 inches, audienceGoalUp is set to false (Backstage/TV Goal active).
+     * Otherwise (Y <= 72.0 inches), audienceGoalUp is set to true (Audience Goal active).
+     *
+     * @param robotPose The current PedroPathing Pose of the robot.
+     */
+    public static void updateActiveHiveFromPosition(Pose robotPose) {
+        if (robotPose != null && !Double.isNaN(robotPose.y())) {
+            MatchConfig.audienceGoalUp = (robotPose.y() <= 72.0);
+        }
+    }
+
+
 }

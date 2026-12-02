@@ -363,8 +363,8 @@ public class BiobuzzTeleOp extends OpMode {
         // Rate-limited Active Hive Position Update (5 Hz rate -> 200 ms interval)
         if (hiveUpdateTimer.milliseconds() >= 200) {
             hiveUpdateTimer.reset();
-            if (camera != null && follower != null) {
-                camera.updateActiveHiveFromPosition(follower.pose());
+            if (follower != null) {
+                MatchConfig.updateActiveHiveFromPosition(follower.pose());
             }
         }
 
