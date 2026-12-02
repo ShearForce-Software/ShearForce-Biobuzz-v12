@@ -36,15 +36,15 @@ public class RedAudienceSimplePark extends LinearOpMode {
         MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
         // Instantiate subsystems
         follower = Constants.create(hardwareMap);
-        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
-        IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        //ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
+        //IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+        //TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
 
 
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
-        Pose startPose = new Pose(55, 10, Math.toRadians(180));
+        Pose startPose = new Pose(31, 10, Math.toRadians(180));
         Pose parkPose = new Pose(15, 98, Math.toRadians(180));
 
         // Set starting pose
@@ -60,12 +60,15 @@ public class RedAudienceSimplePark extends LinearOpMode {
 
 
                         // Drive to park spot while stopping mechanisms in parallel
+                        /*
                         parallel(
                                 shooter.stopFlywheelsCommand(),
                                 intake.turnOffCommand(),
                                 transfer.stopCommand(),
                                 follow(follower, startToPark)
                         ),
+                         */
+                        follow(follower, startToPark),
 
                         // Save final pose for TeleOp
                         instant(() -> MatchConfig.currentPose = follower.pose())
@@ -75,15 +78,15 @@ public class RedAudienceSimplePark extends LinearOpMode {
         waitForStart();
         matchTimer.reset();
 
-        shooter.startFlywheels();
-        shooter.setPollenPosition();
-        shooter.hoodDefaultPosition();
-        intake.depollinatorUp();
+        //shooter.startFlywheels();
+        //shooter.setPollenPosition();
+        //shooter.hoodDefaultPosition();
+        //intake.depollinatorUp();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
-            transfer.update();
+            //transfer.update();
             Scheduler.execute();
         }
     }

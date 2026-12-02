@@ -6,12 +6,13 @@ This file tracks the upcoming software tasks.
 
 
 ## BEFORE NEXT MEET
-- [ ] Update Cheat Sheet (remove non-working functions)
+- [✅] Update Cheat Sheet (remove non-working functions)
+- [✅] Create updated strategy sheets from Turtle files for all available AUTOs
 - [ ] Reverify MVP routes working
-- [ ] (Shrey and Gianna) **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
-- [ ] (Amelia) **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
+- [ ] **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
+- [ ] **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
 - [ ] Make sure laptops loaded with latest code
-- [ ] (Shrey and Carlos) **Re-run Pedro Calibration**
+- [ ] **Re-run Pedro Calibration**
 - [ ] Transfer STOP button not working anymore
 
 ## 🚀 Drive System, TeleOp, and Auto Routing 🚀
@@ -30,10 +31,10 @@ This file tracks the upcoming software tasks.
 - [✅] (Amelia) Create and Verify MVP parking route for all 4 positions
 - [✅] Verify all autonomous routes saved in turtle format
 - [ ] (Amelia) **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
-- [ ] Fix Red/Blue Alliance switch button
+- [ ] Verify Red/Blue Alliance switch button working again (G1: share + circle)
 - [✅] (Mary) **Test and verify teleOp knows the correct alliance after autonomous**
 - [✅] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
-- [ ] FIX then Verify target steering button (G1: square) working
+- [ ] FIX / Verify target steering button (G1: square) working
 - [ ] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
 - [ ] Create Full Plan 1 RED - Audience route
 - [ ] Create Full Plan 1 RED - TV side route
@@ -62,7 +63,7 @@ This file tracks the upcoming software tasks.
   - [✅] Test ability to detect presence of a ball (nectar or pollen) in each slot
   - [✅] Test ability to detect difference of color between Nectar or Pollen in each slot
   - [✅] Move auto transfer logic from BiobuzzTeleOp to TransferSubsystem.update() method so can be reused in autonomous routes
-  - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
+  - [✅] Add PIDF tuning for transfer system rotate CRServo
   - [ ] (Shrey and Gianna) **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
   - [ ] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
   - [ ] Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in each slot

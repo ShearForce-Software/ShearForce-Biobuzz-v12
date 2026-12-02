@@ -20,10 +20,10 @@
       "endPoint": {
         "x": 15,
         "y": 115,
-        "heading": "constant",
+        "heading": "linear",
         "reverse": false,
-        "startDeg": -90,
-        "endDeg": -90,
+        "startDeg": 0,
+        "endDeg": 0,
         "degrees": 0
       },
       "controlPoints": [],

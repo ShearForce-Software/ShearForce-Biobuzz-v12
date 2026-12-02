@@ -58,6 +58,7 @@ public class _ExampleRedAuto extends LinearOpMode {
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         CameraSubsystem camera = new CameraSubsystem(hardwareMap);
+
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Query camera control bounds and apply settings
@@ -183,18 +184,21 @@ public class _ExampleRedAuto extends LinearOpMode {
                 )
         );
 
+        // initialize the servos to the correct positions
+        shooter.setPollenPosition();
+        shooter.hoodDefaultPosition();
+        intake.depollinatorUp();
+
         waitForStart();
         matchTimer.reset();
 
         shooter.startFlywheels();
-        shooter.setPollenPosition();
-        shooter.hoodDefaultPosition();
-        intake.depollinatorUp();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
             transfer.update();
+            shooter.update();
             Scheduler.execute();
         }
 

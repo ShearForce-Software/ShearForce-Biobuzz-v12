@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Biobuzz.Auto;
 
+import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
@@ -25,7 +26,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "redAudienceSimplePark", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Autonomous(name = "redAudience-Shoot-n-Park", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class RedAudienceShootNPark extends LinearOpMode {
     //For Sharing-plan-2
@@ -41,8 +42,10 @@ public class RedAudienceShootNPark extends LinearOpMode {
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
 
-
         ElapsedTime matchTimer = new ElapsedTime();
+
+        // Start non-blocking background thread for color sensor updates
+        transfer.startColorSensorThread();
 
         // Target Poses
         Pose startPose = new Pose(55, 10, Math.toRadians(180));
@@ -52,7 +55,9 @@ public class RedAudienceShootNPark extends LinearOpMode {
         follower.setPose(startPose);
 
         // Pedro 3 Path API: Paths replace PathChain completely
-        Path startToPark = line(startPose, parkPose).linear(startPose, parkPose);
+        Path startToPark = curve(startPose
+                , new Pose(24, 48, Math.toRadians(0))
+                , parkPose).linear(startPose, parkPose);
 
         // Build the Ivy Autonomous Command Sequence
         schedule(
@@ -79,19 +84,25 @@ public class RedAudienceShootNPark extends LinearOpMode {
                 )
         );
 
+        // initialize the servos to the correct positions
+        shooter.setPollenPosition();
+        shooter.hoodDefaultPosition();
+        intake.depollinatorUp();
+
         waitForStart();
         matchTimer.reset();
 
         shooter.startFlywheels();
-        shooter.setPollenPosition();
-        shooter.hoodDefaultPosition();
-        intake.depollinatorUp();
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
             transfer.update();
+            shooter.update();
             Scheduler.execute();
         }
+
+        // Clean up background thread on exit
+        transfer.stopColorSensorThread();
     }
 }
