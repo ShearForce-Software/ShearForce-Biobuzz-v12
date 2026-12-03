@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "BlueAudienceSimplePark", group = "Blue_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Autonomous(name = "Blue-Audience-Simple-Park", group = "Blue_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class BlueAudienceSimplePark extends LinearOpMode {
     //For Sharing-plan-2
@@ -41,7 +41,7 @@ public class BlueAudienceSimplePark extends LinearOpMode {
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
-        Pose startPose = new Pose(110, 10, Math.toRadians(180));
+        Pose startPose = new Pose(111, 9, Math.toRadians(180));
         Pose parkPose = new Pose(129, 29, Math.toRadians(180));
 
         // Set starting pose

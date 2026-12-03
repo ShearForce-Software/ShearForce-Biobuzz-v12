@@ -23,7 +23,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "BlueTVSimplePark", group = "Blue_TV_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Autonomous(name = "Blue-TV-Simple-Park", group = "Blue_TV_Side", preselectTeleOp = "BIOBUZZ TeleOp")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class BlueTVSimplePark extends LinearOpMode {
     //For Sharing-plan-2
@@ -39,7 +39,7 @@ public class BlueTVSimplePark extends LinearOpMode {
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses
-        Pose startPose = new Pose(107, 135, Math.toRadians(0));
+        Pose startPose = new Pose(111, 135, Math.toRadians(0));
         Pose parkPose = new Pose(129, 45, Math.toRadians(0));
 
         // Set starting pose

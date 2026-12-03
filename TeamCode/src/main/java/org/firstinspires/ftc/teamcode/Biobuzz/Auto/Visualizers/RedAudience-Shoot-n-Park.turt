@@ -7,7 +7,7 @@
   },
   "startPoint": {
     "x": 63,
-    "y": 10,
+    "y": 9,
     "heading": "linear",
     "locked": false,
     "startDeg": 180,

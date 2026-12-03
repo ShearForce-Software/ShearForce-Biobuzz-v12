@@ -6,7 +6,7 @@
     "link": "https://github.com/Mallen220/TurtleTracer"
   },
   "startPoint": {
-    "x": 107,
+    "x": 111,
     "y": 135,
     "heading": "linear",
     "locked": false,
@@ -27,7 +27,7 @@
         "degrees": 0
       },
       "controlPoints": [],
-      "color": "#7C55BB",
+      "color": "#2fee46",
       "eventMarkers": [],
       "waitBeforeMs": 0,
       "waitAfterMs": 0,

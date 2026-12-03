@@ -13,7 +13,7 @@ This file tracks the upcoming software tasks.
 - [ ] **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
 - [ ] Make sure laptops loaded with latest code
 - [ ] **Re-run Pedro Calibration**
-- [ ] Transfer STOP button not working anymore
+
 
 ## 🚀 Drive System, TeleOp, and Auto Routing 🚀
 - [✅] Update biobuzz.xml with actual locations things are plugged in

@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "redAudience-Shoot-n-Park", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Autonomous(name = "Red-Audience-Shoot-n-Park", group = "Red_Audience_Side", preselectTeleOp = "BIOBUZZ TeleOp")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class RedAudienceShootNPark extends LinearOpMode {
     //For Sharing-plan-2
@@ -48,7 +48,7 @@ public class RedAudienceShootNPark extends LinearOpMode {
         transfer.startColorSensorThread();
 
         // Target Poses
-        Pose startPose = new Pose(55, 10, Math.toRadians(180));
+        Pose startPose = new Pose(63, 9, Math.toRadians(180));
         Pose parkPose = new Pose(15, 98, Math.toRadians(180));
 
         // Set starting pose
