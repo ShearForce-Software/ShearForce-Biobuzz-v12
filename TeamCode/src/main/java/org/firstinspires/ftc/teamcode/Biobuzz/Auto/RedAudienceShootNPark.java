@@ -38,26 +38,25 @@ public class RedAudienceShootNPark extends LinearOpMode {
         MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
         // Instantiate subsystems
         follower = Constants.create(hardwareMap);
-        ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
-        IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+     ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
+      IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
+      //  TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
 
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Start non-blocking background thread for color sensor updates
-        transfer.startColorSensorThread();
+       // transfer.startColorSensorThread();
 
         // Target Poses
         Pose startPose = new Pose(63, 9, Math.toRadians(180));
-        Pose parkPose = new Pose(15, 98, Math.toRadians(180));
+        Pose parkPose = new Pose(15, 91, Math.toRadians(180));
 
         // Set starting pose
         follower.setPose(startPose);
 
         // Pedro 3 Path API: Paths replace PathChain completely
-        Path startToPark = curve(startPose
-                , new Pose(24, 48, Math.toRadians(0))
-                , parkPose).linear(startPose, parkPose);
+        Path startToPark = line(startPose, parkPose).linear(startPose, parkPose);
+
 
         // Build the Ivy Autonomous Command Sequence
         schedule(
@@ -65,19 +64,11 @@ public class RedAudienceShootNPark extends LinearOpMode {
                         instant(matchTimer::reset),
 
                         // Wait 500ms to allow shooter flywheels to reach target velocity
-                        waitMs(500),
 
-                        // Shoot pre-loaded balls
-                        transfer.shootAllBallsCommand(),
-                        waitMs(250),
 
                         // Drive to park spot while stopping mechanisms in parallel
-                        parallel(
-                                shooter.stopFlywheelsCommand(),
-                                intake.turnOffCommand(),
-                                transfer.stopCommand(),
-                                follow(follower, startToPark)
-                        ),
+
+                                follow(follower, startToPark),
 
                         // Save final pose for TeleOp
                         instant(() -> MatchConfig.currentPose = follower.pose())
@@ -85,24 +76,32 @@ public class RedAudienceShootNPark extends LinearOpMode {
         );
 
         // initialize the servos to the correct positions
-        shooter.setPollenPosition();
+       shooter.setPollenPosition();
         shooter.hoodDefaultPosition();
         intake.depollinatorUp();
+
 
         waitForStart();
         matchTimer.reset();
 
-        shooter.startFlywheels();
+       /* shooter.startFlywheels();
+        sleep(500);
+        transfer.ShootAllBalls();
+        transfer.update();
+        sleep(3000);
+        transfer.stop();
+
+        */
 
         // Execution loop
         while (opModeIsActive() && !isStopRequested()) {
             follower.update();
-            transfer.update();
-            shooter.update();
+           // transfer.update();
+           // shooter.update();
             Scheduler.execute();
         }
 
         // Clean up background thread on exit
-        transfer.stopColorSensorThread();
+      //  transfer.stopColorSensorThread();
     }
 }

@@ -124,8 +124,6 @@ public class BiobuzzTeleOp extends OpMode {
         telemetryUpdateTimer.reset();
         visionCorrectionTimer.reset();
         hiveUpdateTimer.reset();
-
-        TransferConfig.AUTO_TRANSFER = false;
     }
 
     @Override
@@ -343,7 +341,8 @@ public class BiobuzzTeleOp extends OpMode {
         // Manual Transfer / Load (Right Bumper)
         if (gamepad2.rightBumperWasPressed()) {
             if (!gamepad2.share) {
-                transfer.manualRotateSlotsPIDF(-1.0);
+                //transfer.manualRotateSlotsPIDF(-1.0);
+                transfer.rotateSlotsPIDF(-1.0);
             } else {
                 transfer.StowBalls();
             }
