@@ -100,6 +100,11 @@ public class TransferSubsystem {
     // Advance 1 slot tracking
     private boolean isAdvancingSlot = false;
 
+    // Stationary sensor data validation & post-stop cooldown protection
+    private volatile boolean colorSensorDataValid = false;
+    private final ElapsedTime postStopCooldownTimer = new ElapsedTime();
+    private boolean isManualOverrideActive = false;
+
     // Software PIDF Controller State
     private TransferControlState controlState = TransferControlState.IDLE;
     private double targetVelocityTicksPerSec = 0.0;
@@ -229,6 +234,19 @@ public class TransferSubsystem {
     }
 
     private void updateAutoTransferLogic() {
+        // Clear manual override state once movement has finished and settled
+        if (isManualOverrideActive) {
+            if (!IsBusy()) {
+                isManualOverrideActive = false;
+            }
+            return; // Suppress auto-transfer during manual operation
+        }
+
+        // Require a 250ms post-stop cooldown AND a valid stationary sensor read
+        if (postStopCooldownTimer.milliseconds() < 250 || !colorSensorDataValid) {
+            return;
+        }
+
         // if Auto Transfer Logic enabled (non-blocking) (toggle on/off by using SHARE + TRIANGLE)
         if (TransferConfig.AUTO_TRANSFER) {
             // if intake is turned on (bringing in new balls)
@@ -302,10 +320,12 @@ public class TransferSubsystem {
                 double fTerm = (Math.abs(posError) <= 25.0) ? 0.0 : Math.signum(posError) * TransferConfig.POSITION_F;
 
                 double outputPower = pTerm + iTerm + dTerm + fTerm;
-                outputPower = Range.clip(outputPower, -1.0, 1.0);
+                outputPower = Range.clip(outputPower, -1.0, 0.25);
 
-                // Dual settling condition: position error <= 25.0 ticks AND velocity <= 100.0 ticks/sec, or error <= 15.0 ticks
-                if (Math.abs(posError) <= 15.0 || (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 100.0)) {
+                // Settling conditions to declare completion
+                if (Math.abs(posError) <= 15.0
+                        || (Math.abs(posError) <= 25.0 && Math.abs(currentVelocity) <= 100.0)
+                        || (Math.abs(posError) <= 50.0 && Math.abs(currentVelocity) <= 20.0)) {
                     stop();
                 } else {
                     setPower(outputPower);
@@ -353,6 +373,10 @@ public class TransferSubsystem {
      */
     public void UpdateColorSensors() {
         boolean transferRotating = isRotating() || isAdvancingSlot || controlState != TransferControlState.IDLE;
+
+        if (transferRotating) {
+            colorSensorDataValid = false;
+        }
 
         for (int i = 0; i < SENSOR_COUNT; ++i) {
             // Check if this is a transfer ring sensor (slots 0 to 4: Top, Left, Right, Bot Back, Bot Front)
@@ -455,6 +479,10 @@ public class TransferSubsystem {
                 sensorFailureCounts[i] = 0;
             }
         }
+
+        if (!transferRotating) {
+            colorSensorDataValid = true;
+        }
     }
 
     // --- Servo Control Methods ---
@@ -472,6 +500,8 @@ public class TransferSubsystem {
         isAdvancingSlot = false;
         controlState = TransferControlState.IDLE;
         setPower(TransferConfig.STOP_POWER);
+        colorSensorDataValid = false;
+        postStopCooldownTimer.reset();
         // Clear cached transfer sensor detections upon stopping to prevent stale auto-transfer triggers
         for (int i = 0; i <= SENSOR_BOTTOM_FRONT; i++) {
             cachedBallPresent[i] = false;
@@ -505,6 +535,26 @@ public class TransferSubsystem {
         double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
         double targetSlot = Math.round(currentSlot) + numberOfSlots;
         setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
+
+        /*
+        this.isAdvancingSlot = true;
+        double baseTicks = (controlState == TransferControlState.POSITION_PIDF) ? targetPositionTicks : getRawTicks();
+        double baseSlot = Math.round(baseTicks / TransferConfig.TICKS_PER_SLOT);
+        double targetSlot = baseSlot + numberOfSlots;
+        setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
+
+         */
+    }
+
+    /**
+     * Manual operator trigger to rotate transfer by slots, suppressing auto-transfer logic
+     * until movement has finished and settled.
+     *
+     * @param numberOfSlots Number of slots to rotate.
+     */
+    public void manualRotateSlotsPIDF(double numberOfSlots) {
+        this.isManualOverrideActive = true;
+        rotateSlotsPIDF(numberOfSlots);
     }
 
     /**
@@ -516,6 +566,7 @@ public class TransferSubsystem {
         this.targetPositionTicks = targetTicks;
         this.controlState = TransferControlState.POSITION_PIDF;
         this.posIntegralSum = 0.0;
+        this.colorSensorDataValid = false;
         this.pidTimer.reset();
     }
 
@@ -550,7 +601,7 @@ public class TransferSubsystem {
 
     public void advance1Slot(boolean forward) {
         this.isAdvancingSlot = true;
-        rotateSlotsPIDF(forward ? 1.0 : -1.0);
+        manualRotateSlotsPIDF(forward ? 1.0 : -1.0);
     }
 
     /**
@@ -565,7 +616,7 @@ public class TransferSubsystem {
      */
     public void ShootAllBalls() {
         this.isAdvancingSlot = true;
-        rotateSlotsPIDF(5.0);
+        manualRotateSlotsPIDF(5.0);
     }
 
     /**
@@ -581,7 +632,7 @@ public class TransferSubsystem {
      */
     public void StowBalls() {
         this.isAdvancingSlot = true;
-        rotateSlotsPIDF(-0.5);
+        manualRotateSlotsPIDF(-0.5);
     }
 
     public boolean IsBusy() {

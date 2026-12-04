@@ -26,7 +26,7 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
-@Autonomous(name = "redTVSimplePark", group = "Red_TV_Side", preselectTeleOp = "BIOBUZZ TeleOp")
+@Autonomous(name = "Red-TV-Simple-Park", group = "Red_TV_Side", preselectTeleOp = "BIOBUZZ TeleOp")
 @SuppressWarnings("unused") // Eliminates the "class never used" warning
 public class RedTVSimplePark extends LinearOpMode {
     //For Sharing-plan-2

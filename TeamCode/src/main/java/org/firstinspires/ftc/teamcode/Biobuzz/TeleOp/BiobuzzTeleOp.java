@@ -88,6 +88,11 @@ public class BiobuzzTeleOp extends OpMode {
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
 
+        frontLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backLeftDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
         imu = hardwareMap.get(IMU.class, "imu");
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));
         imu.initialize(parameters);
@@ -172,6 +177,16 @@ public class BiobuzzTeleOp extends OpMode {
                 imu.resetYaw();
             }
         }
+        else if (gamepad1.circleWasPressed()) {
+            // G1: Circle + Share = Toggle Red/Blue Alliance
+            if (gamepad1.share) {
+                if (MatchConfig.isBlueAlliance()) {
+                    MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
+                } else {
+                    MatchConfig.allianceColor = MatchConfig.AllianceColor.BLUE;
+                }
+            }
+        }
 
         // Joystick inputs (invert y-axis for FTC standard forward = negative)
         double forward = -gamepad1.left_stick_y;
@@ -210,7 +225,7 @@ public class BiobuzzTeleOp extends OpMode {
 
             // Shooter is offset 90° right (-90° / -PI/2) from robot forward.
             // Therefore, robot forward heading must equal (targetFieldAngle + 90°) so shooter points at goal.
-            double targetRobotHeading = targetFieldAngle + (Math.PI / 2.0);
+            double targetRobotHeading = targetFieldAngle - (Math.PI / 2.0);
 
             double currentHeading = robotPose.heading();
             double headingError = AngleUnit.normalizeRadians(targetRobotHeading - currentHeading);
@@ -326,7 +341,7 @@ public class BiobuzzTeleOp extends OpMode {
         // Manual Transfer / Load (Right Bumper)
         if (gamepad2.rightBumperWasPressed()) {
             if (!gamepad2.share) {
-                transfer.Load1Ball();
+                transfer.manualRotateSlotsPIDF(-1.0);
             } else {
                 transfer.StowBalls();
             }
@@ -334,15 +349,20 @@ public class BiobuzzTeleOp extends OpMode {
 
         // Depollinator Servo UP / DOWN = DPAD UP / DOWN
         // Shooter Flywheels SPEED = OPTIONS + DPAD UP/DOWN
+        // Intake Velocity SPEED = SHARE + DPAD UP/DOWN
         if (gamepad2.dpadUpWasPressed()) {
             if (gamepad2.options) {
                 shooter.setVelocity(shooter.getTargetVelocity() + 50.0);
+            } else if (gamepad2.share) {
+                intake.setVelocity(intake.getVelocity() + 50.0);
             } else {
                 intake.depollinatorUp();
             }
         } else if (gamepad2.dpadDownWasPressed()) {
             if (gamepad2.options) {
                 shooter.setVelocity(shooter.getTargetVelocity() - 50.0);
+            } else if (gamepad2.share) {
+                intake.setVelocity(intake.getVelocity() - 50.0);
             } else {
                 intake.depollinatorDown();
             }
@@ -351,8 +371,8 @@ public class BiobuzzTeleOp extends OpMode {
         // Rate-limited Active Hive Position Update (5 Hz rate -> 200 ms interval)
         if (hiveUpdateTimer.milliseconds() >= 200) {
             hiveUpdateTimer.reset();
-            if (camera != null && follower != null) {
-                camera.updateActiveHiveFromPosition(follower.pose());
+            if (follower != null) {
+                MatchConfig.updateActiveHiveFromPosition(follower.pose());
             }
         }
 

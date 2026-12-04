@@ -4,6 +4,17 @@ This file tracks the upcoming software tasks.
 
 *Check off ✅ items as they are completed and tested on the robot.*
 
+
+## BEFORE NEXT MEET
+- [✅] Update Cheat Sheet (remove non-working functions)
+- [✅] Create updated strategy sheets from Turtle files for all available AUTOs
+- [ ] Reverify MVP routes working
+- [ ] **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
+- [ ] **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
+- [ ] Make sure laptops loaded with latest code
+- [ ] **Re-run Pedro Calibration**
+
+
 ## 🚀 Drive System, TeleOp, and Auto Routing 🚀
 - [✅] Update biobuzz.xml with actual locations things are plugged in
 - [✅] Tune new BIOBUZZ robot for PedroPathing
@@ -20,9 +31,10 @@ This file tracks the upcoming software tasks.
 - [✅] (Amelia) Create and Verify MVP parking route for all 4 positions
 - [✅] Verify all autonomous routes saved in turtle format
 - [ ] (Amelia) **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
-- [ ] (Mary) **Test and verify teleOp knows the correct alliance after autonomous**
-- [ ] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
-- [ ] Verify target steering button working
+- [ ] Verify Red/Blue Alliance switch button working again (G1: share + circle)
+- [✅] (Mary) **Test and verify teleOp knows the correct alliance after autonomous**
+- [✅] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
+- [ ] FIX / Verify target steering button (G1: square) working
 - [ ] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
 - [ ] Create Full Plan 1 RED - Audience route
 - [ ] Create Full Plan 1 RED - TV side route
@@ -40,8 +52,7 @@ This file tracks the upcoming software tasks.
   - [✅] Verify ramp sensors working to detect presence of a ball (nectar or pollen)
   - [✅] Update the de-pollinator up position to be tighter to the chassis
   - [✅] (Carlos) Test intake gate servos
-  - [ ] (Mary) **Verify ramp sensors working to detect difference between Nectar versus Pollen**
-    - Was not working for Red versus Yellow detection, worked for BLUE last time tested
+  - [✅] (Mary) **Verify ramp sensors working to detect difference between Nectar versus Pollen**
   - [ ] Tune intake velocity to be minimal needed to reduce battery drain
   - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
   
@@ -52,7 +63,7 @@ This file tracks the upcoming software tasks.
   - [✅] Test ability to detect presence of a ball (nectar or pollen) in each slot
   - [✅] Test ability to detect difference of color between Nectar or Pollen in each slot
   - [✅] Move auto transfer logic from BiobuzzTeleOp to TransferSubsystem.update() method so can be reused in autonomous routes
-  - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
+  - [✅] Add PIDF tuning for transfer system rotate CRServo
   - [ ] (Shrey and Gianna) **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
   - [ ] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
   - [ ] Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in each slot
@@ -60,15 +71,8 @@ This file tracks the upcoming software tasks.
 
 - [ ] **SHOOTER Subsystem**
   - [✅] Fix Shooter Nectar/Pollen Servo in BiobuzzTeleOp
-  - [ ] (Carlos) **Tune shooter nectar/pollen servo positions**
-    - Should be able to use ShooterTuningOpMode to tune the positions:
-      - G1 Circle (B): Toggle Flywheels ON / OFF
-      - G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)
-      - G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)
-      - G1 Left / Right Stick Y: Adjust Pollen / Nectar Servo Positions
-      - G2 Left / Right Stick Y: Adjust Hood MAX / MIN Positions
-      - G2 Right Bumper: Load 1 Ball (Rotate 1 Slot Reverse)
-  - [ ] (Carlos) **Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java**
+  - [✅] (Carlos) **Tune shooter nectar/pollen servo positions**
+  - [✅] (Carlos) **Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java**
   - [ ] Determine best velocities and hood angles for several distances
     - Update default values in ShooterConfig.java with these values 
     - See if can determine an optimum "curve" algorithm to use for shooting based on distance

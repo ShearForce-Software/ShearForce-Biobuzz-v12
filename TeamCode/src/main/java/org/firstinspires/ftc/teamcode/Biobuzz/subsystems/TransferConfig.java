@@ -22,7 +22,7 @@ public class TransferConfig {
     public static String COLOR_SENSOR_RAMP_FRONT_NAME = "intakeColorRampFront";
 
     // Servo Power Constants
-    public static double FORWARD_POWER = 1.0;
+    public static double FORWARD_POWER = 0.5;
     public static double REVERSE_POWER = -0.09;
     public static double STOP_POWER = 0.0;
 
