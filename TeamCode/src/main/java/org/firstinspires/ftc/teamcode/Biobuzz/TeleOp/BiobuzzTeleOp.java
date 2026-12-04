@@ -488,6 +488,7 @@ public class BiobuzzTeleOp extends OpMode {
             telemetry.addData("Top Sensor", String.format(Locale.US, "Color: %s | Dist: %s",
                     transfer.detectSensorColor(TransferSubsystem.SENSOR_TOP),
                     distTop == Double.MAX_VALUE ? "N/A" : String.format(Locale.US, "%.1f mm", distTop)));
+            telemetry.addData("Top Sensor RGB Values", String.format(Locale.US, "R: %s | G: %s | B: %s", transfer.top_red_ratio, transfer.top_green_ratio, transfer.top_blue_ratio));
             telemetry.addData("Left Sensor", String.format(Locale.US, "Color: %s | Dist: %s",
                     transfer.detectSensorColor(TransferSubsystem.SENSOR_LEFT),
                     distLeft == Double.MAX_VALUE ? "N/A" : String.format(Locale.US, "%.1f mm", distLeft)));

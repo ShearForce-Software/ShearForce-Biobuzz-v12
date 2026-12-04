@@ -39,6 +39,10 @@ public class TransferSubsystem {
         UNKNOWN
     }
 
+    public float top_red_ratio = 0.0f;
+    public float top_green_ratio = 0.0f;
+    public float top_blue_ratio = 0.0f;
+
     public enum Slot {
         TOP(0, "Top"),
         LEFT(1, "Left"),
@@ -447,13 +451,18 @@ public class TransferSubsystem {
                     float redRatio = rgba.red / totalLight;
                     float greenRatio = rgba.green / totalLight;
                     float blueRatio = rgba.blue / totalLight;
+                    if (i == SENSOR_TOP) {
+                        top_red_ratio = redRatio;
+                        top_green_ratio = greenRatio;
+                        top_blue_ratio = blueRatio;
+                    }
 
                     // 1. Blue Check (Blue has high blueRatio)
                     if (blueRatio >= TransferConfig.BLUE_MIN_RATIO) {
                         cachedBallColor[i] = BallColor.BLUE;
                     } 
                     // 2. Yellow Check (Yellow is the ONLY ball with HIGH Green >= 0.38)
-                    else if (redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO && greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO) {
+                    else if (redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO && greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO && blueRatio <= TransferConfig.YELLOW_BLUE_MAX) {
                         cachedBallColor[i] = BallColor.YELLOW;
                     } 
                     // 3. Red Check (High Red, but lower Green < 0.38)
