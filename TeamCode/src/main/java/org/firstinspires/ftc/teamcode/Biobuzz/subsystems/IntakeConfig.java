@@ -14,7 +14,7 @@ public class IntakeConfig {
     public static String DEPOLLINATOR_SERVO_NAME = "depollinatorServo";
 
     // Motor Target Velocity Constants (encoder ticks per second)
-    public static double DEFAULT_INTAKE_VELOCITY = 1110.0;
+    public static double DEFAULT_INTAKE_VELOCITY = 500.0;
     public static boolean INTAKE_MOTOR_REVERSED = true;
 
     // De-pollinator Servo Position Constants
