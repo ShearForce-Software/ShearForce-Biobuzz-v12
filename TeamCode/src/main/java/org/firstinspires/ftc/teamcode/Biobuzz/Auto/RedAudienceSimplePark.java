@@ -45,7 +45,7 @@ public class RedAudienceSimplePark extends LinearOpMode {
 
         // Target Poses
         Pose startPose = new Pose(33, 9, Math.toRadians(180));
-        Pose parkPose = new Pose(15, 98, Math.toRadians(180));
+        Pose parkPose = new Pose(15, 91, Math.toRadians(180));
 
         // Set starting pose
         follower.setPose(startPose);
