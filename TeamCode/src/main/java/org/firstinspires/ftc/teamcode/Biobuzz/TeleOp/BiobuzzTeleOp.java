@@ -124,6 +124,8 @@ public class BiobuzzTeleOp extends OpMode {
         telemetryUpdateTimer.reset();
         visionCorrectionTimer.reset();
         hiveUpdateTimer.reset();
+
+        TransferConfig.AUTO_TRANSFER = false;
     }
 
     @Override

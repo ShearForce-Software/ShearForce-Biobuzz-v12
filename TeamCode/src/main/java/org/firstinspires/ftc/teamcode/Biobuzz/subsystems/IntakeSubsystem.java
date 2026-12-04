@@ -60,7 +60,8 @@ public class IntakeSubsystem {
     }
 
     public void setVelocity(double ticksPerSecond) {
-        intakeMotor.setVelocity(ticksPerSecond);
+        targetVelocityTicks = ticksPerSecond;
+        intakeMotor.setVelocity(targetVelocityTicks);
     }
 
     public double getVelocity() {
