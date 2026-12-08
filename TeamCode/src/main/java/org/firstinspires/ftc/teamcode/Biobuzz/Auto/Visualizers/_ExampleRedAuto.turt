@@ -1,12 +1,12 @@
 {
-  "version": "2.7.0",
+  "version": "2.7.1",
   "header": {
     "info": "Created with Turtle Tracer",
     "copyright": "Copyright 2026 Matthew Allen. Licensed under the Modified Apache License, Version 2.0.",
     "link": "https://github.com/Mallen220/TurtleTracer"
   },
   "startPoint": {
-    "x": 57,
+    "x": 63,
     "y": 9,
     "heading": "linear",
     "locked": false,
@@ -161,10 +161,10 @@
     },
     {
       "id": "mwflbwoi-74tktq",
-      "name": "driveToParking",
+      "name": "driveToParkingReady",
       "endPoint": {
         "x": 12,
-        "y": 96,
+        "y": 81,
         "heading": "linear",
         "startDeg": 45,
         "endDeg": 0
@@ -182,6 +182,24 @@
       "waitBeforeName": "",
       "waitAfterName": "",
       "hidden": false
+    },
+    {
+      "id": "mxdfwcs9-d2s0q7",
+      "name": "ParkIt",
+      "endPoint": {
+        "x": 12,
+        "y": 91,
+        "heading": "linear",
+        "startDeg": 0,
+        "endDeg": 0
+      },
+      "controlPoints": [],
+      "color": "#C87897",
+      "eventMarkers": [],
+      "waitBeforeMs": 0,
+      "waitAfterMs": 0,
+      "waitBeforeName": "",
+      "waitAfterName": ""
     }
   ],
   "sequence": [
@@ -189,7 +207,7 @@
       "kind": "wait",
       "id": "mwkyl9wl-irvlpf",
       "name": "Shoot first 4 balls",
-      "durationMs": 3000,
+      "durationMs": 2000,
       "locked": false
     },
     {
@@ -215,7 +233,7 @@
       "kind": "wait",
       "id": "mwkyrwmp-uem8nf",
       "name": "shoot-second-4-balls",
-      "durationMs": 3000,
+      "durationMs": 2000,
       "locked": false
     },
     {
@@ -237,12 +255,16 @@
       "kind": "wait",
       "id": "mwkzbrvr-fxwl88",
       "name": "shoot-three-4-balls",
-      "durationMs": 3000,
+      "durationMs": 2000,
       "locked": false
     },
     {
       "kind": "path",
       "lineId": "mwflbwoi-74tktq"
+    },
+    {
+      "kind": "path",
+      "lineId": "mxdfwcs9-d2s0q7"
     }
   ],
   "shapes": [

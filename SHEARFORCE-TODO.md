@@ -4,6 +4,17 @@ This file tracks the upcoming software tasks.
 
 *Check off ✅ items as they are completed and tested on the robot.*
 
+## PRACTICE SCHEDULE PLAN
+- 5:30pm - 6:30pm - DRIVE PRACTICE Focused
+- 6:30pm - 8:00pm - Software Testing and AUTO Focused
+- 8:00pm - 9:00pm - DRIVE PRACTICE Focused
+
+## BEFORE NEXT MEET
+- [ ] Update Cheat Sheet (remove non-working functions)
+- [ ] Create updated strategy sheets from Turtle files for all available AUTOs
+- [ ] Reverify auto routes working
+- [ ] Make sure laptops loaded with latest code
+
 ## 🚀 Drive System, TeleOp, and Auto Routing 🚀
 - [✅] Update biobuzz.xml with actual locations things are plugged in
 - [✅] Tune new BIOBUZZ robot for PedroPathing
@@ -19,10 +30,18 @@ This file tracks the upcoming software tasks.
 - [✅] (Mary) Test and verify teleOp knows correct position and heading after autonomous
 - [✅] (Amelia) Create and Verify MVP parking route for all 4 positions
 - [✅] Verify all autonomous routes saved in turtle format
-- [ ] (Amelia) **Create and VERIFY MVP+ routes to shoot 4 balls before parking**
-- [ ] (Mary) **Test and verify teleOp knows the correct alliance after autonomous**
+- [✅] (Amelia) Create and VERIFY MVP+ routes to shoot 4 balls before parking
+- [✅] (Mary) Test and verify teleOp knows the correct alliance after autonomous
+- [ ] (Shrey) **Re-run Pedro Calibration**
 - [ ] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
-- [ ] Verify target steering button working
+- [ ]  **FIX / Verify target steering button (G1: square) working**
+- [ ] Verify Red/Blue Alliance switch button working again (G1: share + circle)
+- [ ] Make all auto routes start from the same position
+- [ ] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
+- [ ] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
+- [ ] Create alternate parking routines for main autos (park on TV half of parking zone even though started on Audience side of the field to work with alliance partners with limited auto options)
+- [ ] Make all auto parking finish with de-pollinator facing away from the wall so if power drop the de-pollinator doesn't fall and touch the wall (removing leave points) 
+- [ ] Add position update storage to stop method so that TeleOp always starts with correct position even when have to kill an auto early.
 - [ ] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
 - [ ] Create Full Plan 1 RED - Audience route
 - [ ] Create Full Plan 1 RED - TV side route
@@ -35,17 +54,17 @@ This file tracks the upcoming software tasks.
 - [ ] Create Full Plan 3 BLUE - Audience and TV side routes
 
 ## ⚙️ Subsystems & Mechanisms ⚙️
-- [ ] **Intake Subsystem (and De-Pollinator)**
+- **Intake Subsystem (and De-Pollinator)**
   - [✅] Test depollinator control, determine optimum up/down values for servo
   - [✅] Verify ramp sensors working to detect presence of a ball (nectar or pollen)
   - [✅] Update the de-pollinator up position to be tighter to the chassis
   - [✅] (Carlos) Test intake gate servos
-  - [ ] (Mary) **Verify ramp sensors working to detect difference between Nectar versus Pollen**
-    - Was not working for Red versus Yellow detection, worked for BLUE last time tested
-  - [ ] Tune intake velocity to be minimal needed to reduce battery drain
+  - [✅] (Mary) Verify ramp sensors working to detect difference between Nectar versus Pollen
+  - [✅] Tune intake velocity to be minimal needed to reduce battery drain
+  - [ ] (Gianna) **Add amp load telemetry for intake motor, then collect amp data for different speeds**
   - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
   
-- [ ] **Transfer Subsystem**
+- **Transfer Subsystem**
   - [✅] Update color sensor logic to not update while the transfer subsystem is running (stop false arm detects)
   - [✅] Test encoder to determine correct tick/revolution value
   - [✅] Test ability to move forward or reverse 1 hole spot
@@ -53,53 +72,47 @@ This file tracks the upcoming software tasks.
   - [✅] Test ability to detect difference of color between Nectar or Pollen in each slot
   - [✅] Move auto transfer logic from BiobuzzTeleOp to TransferSubsystem.update() method so can be reused in autonomous routes
   - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
-  - [ ] (Shrey and Gianna) **Test and verify ability to move exactly 1 slot without overshooting in TeleOp**
-  - [ ] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
-  - [ ] Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in each slot
-    - For mixed loads will need to auto shoot 1 at a time probably to allow time to switch servo positions 
+  - [✅] (Shrey and Gianna) Test and verify ability to move exactly 1 slot without overshooting in TeleOp
+  - [✅] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
+  - [ ] (Mary) **Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue**
+  - [ ] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
+  - [ ] Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4
+  - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
+    
 
-- [ ] **SHOOTER Subsystem**
+- **SHOOTER Subsystem**
   - [✅] Fix Shooter Nectar/Pollen Servo in BiobuzzTeleOp
-  - [ ] (Carlos) **Tune shooter nectar/pollen servo positions**
-    - Should be able to use ShooterTuningOpMode to tune the positions:
-      - G1 Circle (B): Toggle Flywheels ON / OFF
-      - G1 Right Trigger: Pollen Servo Position (Release = Nectar Position)
-      - G1 Left Trigger / G2 LB: Shoot All Balls (Rotate 5 Slots Forward)
-      - G1 Left / Right Stick Y: Adjust Pollen / Nectar Servo Positions
-      - G2 Left / Right Stick Y: Adjust Hood MAX / MIN Positions
-      - G2 Right Bumper: Load 1 Ball (Rotate 1 Slot Reverse)
-  - [ ] (Carlos) **Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java**
-  - [ ] Determine best velocities and hood angles for several distances
+  - [✅] (Carlos) Tune shooter nectar/pollen servo positions
+  - [✅] (Carlos) Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java
+  - [✅] (Carlos) Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java
+  - [✅] Tune shooter pollen servo position
+  - [ ] (Carlos) **Tune shooter nectar servo position**
+  - [ ] **Determine best velocities and hood angles for several distances**
     - Update default values in ShooterConfig.java with these values 
     - See if can determine an optimum "curve" algorithm to use for shooting based on distance
       - https://mycurvefit.com/
-      - Reference: https://www.youtube.com/watch?v=Ap1lBywv00M (aprilTag distance algorithm but relevant method)
-      - DOCUMENT this in the log
-  - [ ] Implement curve algorithm for auto setting shooting speeds and hood angles based on distance to target
-  - [ ] Integrate turret rotation motor and controls
-  - [ ] Implement a PIDF tuner for the turret rotation motor
-  - [ ] Implement an auto tracker capability to always have the turret pointed at the target
-    - will need special logic to know when to switch to the other target (have to use the camera to know) 
+      - Reference: https://www.youtube.com/watch?v=Ap1lBywv00M (aprilTag distance algorithm but relevant method for creating curve algorithm)
+      - DOCUMENT this in a table and be sure to include in the log
+  - [ ] Implement curve algorithm for auto setting shooting speeds and hood angles based on distance to active target
   - [ ] Implement flywheel jam and stall protections
     - Add velocity disparity monitoring (Math.abs(leftVel - rightVel) > THRESHOLD) and motor current monitoring (motor.getCurrent(CurrentUnit.AMPS)) in ShooterSubsystem.update() to automatically stop flywheels and alert the driver if a stall/jam is detected.
-  - [ ] Add motor current monitoring and Jam / Stall protection for the turret motor and alert the driver if a stall/jam is detected.
-  
-- [ ] **Intake + Transfer Combo Testing**
-  - [✅] Add ability to auto advance transfer subsystem to next slot when intake is on and ball detected in bottom spot
-  - [✅] Add ability to auto turn off intake when all slots are filled
-  - [ ] Test and verify wrong color Nectar never slips in
-  - [ ] Test and verify never hold more than 4 game elements
-  
-- [ ] **Intake + Transfer + Shooter Combo Testing**
 
+- **Turret Subsystem**
+  - [ ] Integrate turret rotation motor and controls
+  - [ ] Implement a PIDF tuner for the turret rotation motor
+    - https://www.youtube.com/watch?v=55FDgyuhWTM
+    - Implement an auto tracker capability to always have the turret pointed at the active target
+    - Start with position based tracking, may add vision based tracking later  
+  - [ ] Add motor current monitoring and Jam / Stall protection for the turret motor and alert the driver if a stall/jam is detected.
 
 ## 📷 Vision & Localization 📷
+- [ ] (Gianna) **Disable creation of the camera subsystem until they actually install the camera**
 - [ ] Verify camera is working on new BIOBUZZ robot once installed
   - Using the biobuzz.xml config file and the CameraTunerOpMode
   - May need to update biobuzz.xml config file for the actual camera ID**
 - [ ] Determine the correct offset for the camera based on actual install location
 - [ ] Add update logic to TeleOp to periodically update the Hive Up/Down info using camera without introducing lag to the system
-- [ ] Create Test OpMode to calculate distance to target based on aprilTab size
+- [ ] Create Test OpMode to calculate distance to target based on aprilTag size
   - Watch YouTube video explaining concept:  https://www.youtube.com/watch?v=Ap1lBywv00M
   - If works, then incorporate calculation into CameraSubsystem
 - [ ] Add methods to utilize blob detection to orient robot towards biggest piles of pollen in auto
