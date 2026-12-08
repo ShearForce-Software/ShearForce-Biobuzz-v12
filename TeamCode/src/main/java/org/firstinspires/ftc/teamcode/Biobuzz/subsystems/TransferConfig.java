@@ -35,7 +35,7 @@ public class TransferConfig {
     // REV Through Bore Encoder Constants (8192 ticks per revolution in Quadrature mode)
     public static double TICKS_PER_REV = 8192.0;
     public static double TICKS_PER_SLOT = TICKS_PER_REV / 4.0; // 2048 ticks per 90-degree quadrant
-    public static boolean ENCODER_REVERSED = true;
+    public static boolean ENCODER_REVERSED = false;
 
     // Velocity PIDF Gains (Shooting Mode)
     public static double VELOCITY_P = 0.0;

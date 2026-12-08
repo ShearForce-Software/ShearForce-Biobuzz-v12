@@ -140,7 +140,7 @@ public class TransferSubsystem {
         // REV Through Bore Encoder plugged into a Control/Expansion Hub motor encoder port
         encoderMotor = hardwareMap.get(DcMotorEx.class, TransferConfig.ENCODER_NAME);
         encoderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        encoderMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        encoderMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         encoderMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Initialize cached normalized colors array and circuit breaker timers
