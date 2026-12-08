@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.Biobuzz.pedro;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-import static org.firstinspires.ftc.teamcode.summerPedro.pedro.Constants.foresightConfig;
-
 import com.pedropathing.algorithm.Foresight;
 import com.pedropathing.algorithm.ForesightConfig;
 import com.pedropathing.controllers.Controller;
@@ -21,8 +18,23 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
 
+/**
+ * Your robot, as Pedro Pathing sees it: a mecanum drivetrain and a goBILDA Pinpoint. Everything in the
+ * robot that drives with Pedro (AutoTune, the example OpModes) builds its Follower here.
+ *
+ * Fill it in with AutoTune (http://192.168.43.1:10158 on the robot's Wi-Fi, after a deploy):
+ *   1. Mecanum procedure: motor names and directions go in MECANUM.
+ *   2. Pinpoint procedure: pod offsets and directions go in PINPOINT.
+ *   3. Foresight procedure: it prints a lambda; paste its lines into FORESIGHT.
+ * Until step 3 is done Pedro cannot follow a path. Pedro's docs: https://pedropathing.com
+ *
+ * Pedro's poses are field coordinates in inches from the field's corner, heading in radians,
+ * counter-clockwise: the same numbers as the Pedro Visualizer and (with this repo's field image)
+ * PathPlanner.
+ */
 public class Constants {
-    public static MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
+    /** Motor names exactly as in the robot's configuration on the Driver Hub. */
+    public static final MecanumConfig drivetrainConfig = new MecanumConfig(c -> {
         c.frontLeftName.set("leftFront_leftOdometry");
         c.frontRightName.set("rightFront_centerOdometry");
         c.backLeftName.set("leftRear");
@@ -33,8 +45,8 @@ public class Constants {
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
-
-    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+    /** The Pinpoint. Offsets: how far the X (forward) pod sits LEFT of the robot's centre, the Y pod FORWARD of it. */
+    public static final PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         c.xPodOffset.set(-4.81446183572604);
@@ -45,7 +57,8 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    public static ForesightConfig foresightConfig = new ForesightConfig(
+    /** Paste the lines of the lambda AutoTune's Foresight procedure prints in here. */
+    public static final ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.3690919905455153);
                 Controller secondaryTranslationalForward = Controller.proportional(0.1363696281869436);
@@ -71,13 +84,20 @@ public class Constants {
             }
     );
 
+    public static PinpointLocalizer localizer(HardwareMap hardwareMap) {
+        return new PinpointLocalizer(hardwareMap, localizerConfig);
+    }
 
-    public static Follower create(HardwareMap h) {
-        // return new Follower(Drivetrain, Localizer, Foresight);
-        return new Follower(
-                new PinpointLocalizer(h, localizerConfig),
-                new Mecanum(h, drivetrainConfig),
-                new Foresight(foresightConfig)
-        );
+    public static Mecanum drivetrain(HardwareMap hardwareMap) {
+        return new Mecanum(hardwareMap, drivetrainConfig);
+    }
+
+    public static Foresight foresight() {
+        return new Foresight(foresightConfig);
+    }
+
+    /** The Follower your OpModes drive with. Build ONE per OpMode: each one opens the Pinpoint. */
+    public static Follower createFollower(HardwareMap hardwareMap) {
+        return new Follower(localizer(hardwareMap), drivetrain(hardwareMap), foresight());
     }
 }

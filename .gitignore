@@ -79,3 +79,5 @@ lint/generated/
 lint/outputs/
 lint/tmp/
 # lint/reports/
+# Logs pulled from a robot (.claude/skills/pull-robot-log)
+robot-logs/

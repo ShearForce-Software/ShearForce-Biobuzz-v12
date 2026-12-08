@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.6002,
+        "y": 0.2286
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.3765932022500211,
+        "y": 0.34040339887498944
+      },
+      "isLocked": false,
+      "linkedName": "Red Audience Start"
+    },
+    {
+      "anchor": {
+        "x": 0.2794,
+        "y": 0.2794
+      },
+      "prevControl": {
+        "x": 0.5245451689227301,
+        "y": 0.328429033784546
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red Garden End"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

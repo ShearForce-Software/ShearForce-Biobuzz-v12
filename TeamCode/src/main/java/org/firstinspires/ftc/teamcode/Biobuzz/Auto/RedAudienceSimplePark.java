@@ -35,7 +35,7 @@ public class RedAudienceSimplePark extends LinearOpMode {
 
         MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
         // Instantiate subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         //ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         //IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         //TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);

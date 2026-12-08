@@ -1,0 +1,86 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 0.6096
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.6281445160207861,
+        "y": 0.8368749871472799
+      },
+      "isLocked": false,
+      "linkedName": "Red Audience Shoot1"
+    },
+    {
+      "anchor": {
+        "x": 0.5926263496786806,
+        "y": 1.2193606907057737
+      },
+      "prevControl": {
+        "x": 0.8959839251662921,
+        "y": 0.6182011945247882
+      },
+      "nextControl": {
+        "x": 0.4799986517380955,
+        "y": 1.442553436234396
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.8441727858732281,
+        "y": 2.7115853121988533
+      },
+      "prevControl": {
+        "x": 0.6857641081738461,
+        "y": 2.5181772181863913
+      },
+      "nextControl": {
+        "x": 1.1429388316458586,
+        "y": 3.0763618655274714
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 3.048
+      },
+      "prevControl": {
+        "x": 1.2616382780500168,
+        "y": 2.838578840580248
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red TV Shoot1"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}
