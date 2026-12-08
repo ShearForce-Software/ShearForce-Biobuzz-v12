@@ -37,7 +37,7 @@ public class RedTVSimplePark extends LinearOpMode {
 
         MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
         // Instantiate subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
 
         ElapsedTime matchTimer = new ElapsedTime();
 

@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.2794,
+        "y": 0.2794
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.2793999999999999,
+        "y": 0.27939999999999987
+      },
+      "isLocked": false,
+      "linkedName": "Red Garden End"
+    },
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 0.6096
+      },
+      "prevControl": {
+        "x": 0.524,
+        "y": 0.6096000000000004
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red Audience Shoot1"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

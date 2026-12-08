@@ -72,7 +72,7 @@ public class BiobuzzTeleOp extends OpMode {
     @Override
     public void init() {
         // Instantiate Subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         intake = new IntakeSubsystem(hardwareMap);
         transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);

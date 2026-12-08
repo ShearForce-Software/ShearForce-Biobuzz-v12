@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.6096,
+        "y": 1.1554082069253673
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 0.2165487985478315,
+        "y": 1.140566376217024
+      },
+      "isLocked": false,
+      "linkedName": "Red Audience Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 0.23338503820383416,
+        "y": 1.1554082069253673
+      },
+      "prevControl": {
+        "x": 0.5934325322086125,
+        "y": 1.1797629959650453
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red Flower Left In"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

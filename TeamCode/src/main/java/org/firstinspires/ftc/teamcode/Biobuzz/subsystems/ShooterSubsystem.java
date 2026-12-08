@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Biobuzz.subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import android.util.Log;
+
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -79,7 +81,7 @@ public class ShooterSubsystem {
                 lastF != ShooterConfig.F) {
 
             // 🔍 This will print to Android Studio's Logcat panel instantly when a packet lands
-            android.util.Log.d("SHOOTER_DEBUG", "Dashboard Packet Received! New P: " + ShooterConfig.P + ", New F: " + ShooterConfig.F);
+            Log.d("SHOOTER_DEBUG", "Dashboard Packet Received! New P: " + ShooterConfig.P + ", New F: " + ShooterConfig.F);
 
             lastP = ShooterConfig.P;
             lastI = ShooterConfig.I;
@@ -235,5 +237,17 @@ public class ShooterSubsystem {
 
     public Command stopFlywheelsCommand() {
         return instant(this::stopFlywheels);
+    }
+
+    public Command setPollenPositionCommand() {
+        return instant(this::setPollenPosition);
+    }
+
+    public Command setNectarPositionCommand() {
+        return instant(this::setNectarPosition);
+    }
+
+    public Command hoodDefaultPositionCommand() {
+        return instant(this::hoodDefaultPosition);
     }
 }

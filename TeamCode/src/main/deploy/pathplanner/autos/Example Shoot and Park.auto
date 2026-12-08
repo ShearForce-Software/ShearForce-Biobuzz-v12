@@ -1,0 +1,82 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "race",
+          "data": {
+            "commands": [
+              {
+                "type": "sequential",
+                "data": {
+                  "commands": [
+                    {
+                      "type": "named",
+                      "data": {
+                        "name": "spinUp"
+                      }
+                    },
+                    {
+                      "type": "path",
+                      "data": {
+                        "pathName": "Example Leave Start"
+                      }
+                    },
+                    {
+                      "type": "named",
+                      "data": {
+                        "name": "shootAll"
+                      }
+                    },
+                    {
+                      "type": "sequential",
+                      "data": {
+                        "commands": [
+                          {
+                            "type": "named",
+                            "data": {
+                              "name": "ifIntakeLoaded"
+                            }
+                          },
+                          {
+                            "type": "named",
+                            "data": {
+                              "name": "shootAll"
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "waitUntilTimeLeft5"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "spinDown"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Example To Park"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Example",
+  "choreoAuto": false
+}
