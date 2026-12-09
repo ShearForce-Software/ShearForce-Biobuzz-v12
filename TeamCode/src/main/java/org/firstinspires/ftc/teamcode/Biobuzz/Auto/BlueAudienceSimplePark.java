@@ -37,7 +37,7 @@ public class BlueAudienceSimplePark extends LinearOpMode {
 
         MatchConfig.allianceColor = MatchConfig.AllianceColor.BLUE;
         // Instantiate subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         ElapsedTime matchTimer = new ElapsedTime();
 
         // Target Poses

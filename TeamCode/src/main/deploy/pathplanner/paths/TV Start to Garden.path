@@ -1,0 +1,102 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.6002,
+        "y": 3.3655
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.1159421898481898,
+        "y": 3.0811672245896724
+      },
+      "isLocked": false,
+      "linkedName": "Red TV Start"
+    },
+    {
+      "anchor": {
+        "x": 0.8266498053179806,
+        "y": 2.2123864354887015
+      },
+      "prevControl": {
+        "x": 1.9113664014244902,
+        "y": 3.3707640935625642
+      },
+      "nextControl": {
+        "x": 0.6457848796217808,
+        "y": 2.019239313182577
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.6229824619791283,
+        "y": 1.0103497620559643
+      },
+      "prevControl": {
+        "x": 0.5914441255432479,
+        "y": 1.439749466402008
+      },
+      "nextControl": {
+        "x": 0.6412950105259049,
+        "y": 0.7610213630202307
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.9704149888519027,
+        "y": 0.4153216413198338
+      },
+      "prevControl": {
+        "x": 1.0835575026301127,
+        "y": 0.6901389189700274
+      },
+      "nextControl": {
+        "x": 0.8598945384409936,
+        "y": 0.1468732191278152
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.2794,
+        "y": 0.2794
+      },
+      "prevControl": {
+        "x": 0.03659054049201749,
+        "y": 0.33892786216085213
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red Garden End"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}

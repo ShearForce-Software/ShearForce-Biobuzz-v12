@@ -30,7 +30,7 @@ public class _PedroPath_test extends LinearOpMode {
         Scheduler.reset();
 
         // Instantiate subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         //IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
        // ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         ElapsedTime matchTimer = new ElapsedTime();

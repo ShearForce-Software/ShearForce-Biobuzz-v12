@@ -16,19 +16,18 @@ dependencies {
     implementation 'org.firstinspires.ftc:Vision:12.0.0'
     implementation 'androidx.appcompat:appcompat:1.2.0'
 
-    // Pedro Pathing
-    implementation 'com.pedropathing:revhub:3.0.1'
-    //implementation 'com.pedropathing:tuning:1.0.2'
-    implementation 'com.pedropathing:tuning:1.0.1'
+    // Pedro Pathing 3 (https://pedropathing.com). revhub carries the core follower plus the REV hub
+    // drivetrains and localizers; tuning is AutoTune, the tuning page the robot hosts at
+    // http://192.168.43.1:10158 (pedro/Tuning.java lists the procedures). Same versions as Pedro's Quickstart.
+    implementation 'com.pedropathing:revhub:3.0.2'
+    implementation 'com.pedropathing:tuning:1.0.3'
+
+    // Ivy (https://pedropathing.com/docs/ivy), Pedro Pathing's command library; its pedro module has
+    implementation 'com.pedropathing.ivy:core:1.1.1'
     implementation 'com.pedropathing.ivy:pedro:1.1.1'
     
     //Added for PIDF control
     implementation "org.ftclib.ftclib:core:2.1.1"
-
-    // Roadrunner    
-    implementation "com.acmerobotics.roadrunner:ftc:0.1.25"
-    implementation "com.acmerobotics.roadrunner:core:1.0.1"
-    implementation "com.acmerobotics.roadrunner:actions:1.0.1"
 
     // Dashboard
     implementation "com.acmerobotics.dashboard:dashboard:0.6.0"

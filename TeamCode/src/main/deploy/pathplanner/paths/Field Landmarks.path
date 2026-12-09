@@ -1,0 +1,377 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.6002,
+        "y": 0.2286
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.6002,
+        "y": 0.4786
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Start"
+    },
+    {
+      "anchor": {
+        "x": 0.2794,
+        "y": 1.2065
+      },
+      "prevControl": {
+        "x": 0.2794,
+        "y": 0.9564999999999999
+      },
+      "nextControl": {
+        "x": 0.2794,
+        "y": 1.4565
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Flower In"
+    },
+    {
+      "anchor": {
+        "x": 0.6096,
+        "y": 1.1554082069253673
+      },
+      "prevControl": {
+        "x": 0.6096,
+        "y": 0.9054082069253673
+      },
+      "nextControl": {
+        "x": 0.6096,
+        "y": 1.4054082069253673
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 0.3048,
+        "y": 2.0574
+      },
+      "prevControl": {
+        "x": 0.3048,
+        "y": 1.8074
+      },
+      "nextControl": {
+        "x": 0.3048,
+        "y": 2.3074
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Ready to Park"
+    },
+    {
+      "anchor": {
+        "x": 0.3048,
+        "y": 2.3114
+      },
+      "prevControl": {
+        "x": 0.3048,
+        "y": 2.0614
+      },
+      "nextControl": {
+        "x": 0.3048,
+        "y": 2.5614
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Park"
+    },
+    {
+      "anchor": {
+        "x": 0.3048,
+        "y": 3.302
+      },
+      "prevControl": {
+        "x": 0.3048,
+        "y": 3.052
+      },
+      "nextControl": {
+        "x": 0.3048,
+        "y": 3.552
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Ready to Park"
+    },
+    {
+      "anchor": {
+        "x": 0.3048,
+        "y": 3.048
+      },
+      "prevControl": {
+        "x": 0.3048,
+        "y": 2.798
+      },
+      "nextControl": {
+        "x": 0.3048,
+        "y": 3.298
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Park"
+    },
+    {
+      "anchor": {
+        "x": 1.19634,
+        "y": 3.3147
+      },
+      "prevControl": {
+        "x": 1.19634,
+        "y": 3.0647
+      },
+      "nextControl": {
+        "x": 1.19634,
+        "y": 3.5647
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Flower In"
+    },
+    {
+      "anchor": {
+        "x": 1.19634,
+        "y": 2.9845
+      },
+      "prevControl": {
+        "x": 1.19634,
+        "y": 2.7345
+      },
+      "nextControl": {
+        "x": 1.19634,
+        "y": 3.2345
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 1.6002,
+        "y": 3.3655
+      },
+      "prevControl": {
+        "x": 1.6002,
+        "y": 3.1155
+      },
+      "nextControl": {
+        "x": 1.6002,
+        "y": 3.6155
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Start"
+    },
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 0.6096
+      },
+      "prevControl": {
+        "x": 1.524,
+        "y": 0.35960000000000003
+      },
+      "nextControl": {
+        "x": 1.524,
+        "y": 0.8596
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Shoot1"
+    },
+    {
+      "anchor": {
+        "x": 0.9144,
+        "y": 0.8382
+      },
+      "prevControl": {
+        "x": 0.9144,
+        "y": 0.5882
+      },
+      "nextControl": {
+        "x": 0.9144,
+        "y": 1.0882
+      },
+      "isLocked": true,
+      "linkedName": "Red Audience Shoot2"
+    },
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 3.048
+      },
+      "prevControl": {
+        "x": 1.524,
+        "y": 2.798
+      },
+      "nextControl": {
+        "x": 1.524,
+        "y": 3.298
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Shoot1"
+    },
+    {
+      "anchor": {
+        "x": 0.9144,
+        "y": 2.8194
+      },
+      "prevControl": {
+        "x": 0.9144,
+        "y": 2.5694
+      },
+      "nextControl": {
+        "x": 0.9144,
+        "y": 3.0694
+      },
+      "isLocked": true,
+      "linkedName": "Red TV Shoot2"
+    },
+    {
+      "anchor": {
+        "x": 2.1717,
+        "y": 3.3655
+      },
+      "prevControl": {
+        "x": 2.1717,
+        "y": 3.1155
+      },
+      "nextControl": {
+        "x": 2.1717,
+        "y": 3.6155
+      },
+      "isLocked": true,
+      "linkedName": "Blue Scoring Start"
+    },
+    {
+      "anchor": {
+        "x": 3.41686,
+        "y": 2.3876
+      },
+      "prevControl": {
+        "x": 3.41686,
+        "y": 2.1376
+      },
+      "nextControl": {
+        "x": 3.41686,
+        "y": 2.6376
+      },
+      "isLocked": true,
+      "linkedName": "Blue Scoring Flower In"
+    },
+    {
+      "anchor": {
+        "x": 2.9845,
+        "y": 2.3876
+      },
+      "prevControl": {
+        "x": 2.9845,
+        "y": 2.1376
+      },
+      "nextControl": {
+        "x": 2.9845,
+        "y": 2.6376
+      },
+      "isLocked": true,
+      "linkedName": "Blue Scoring Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 3.2893,
+        "y": 1.2065
+      },
+      "prevControl": {
+        "x": 3.2893,
+        "y": 0.9564999999999999
+      },
+      "nextControl": {
+        "x": 3.2893,
+        "y": 1.4565
+      },
+      "isLocked": true,
+      "linkedName": "Blue Scoring Park"
+    },
+    {
+      "anchor": {
+        "x": 3.2893,
+        "y": 0.635
+      },
+      "prevControl": {
+        "x": 3.2893,
+        "y": 0.385
+      },
+      "nextControl": {
+        "x": 3.2893,
+        "y": 0.885
+      },
+      "isLocked": true,
+      "linkedName": "Blue Audience Park"
+    },
+    {
+      "anchor": {
+        "x": 0.23338503820383416,
+        "y": 1.1554082069253673
+      },
+      "prevControl": {
+        "x": 0.23338503820383408,
+        "y": 0.9054082069253673
+      },
+      "nextControl": {
+        "x": 0.23338503820383408,
+        "y": 1.4054082069253673
+      },
+      "isLocked": true,
+      "linkedName": "Blue Audience Flower In"
+    },
+    {
+      "anchor": {
+        "x": 2.39776,
+        "y": 0.6096
+      },
+      "prevControl": {
+        "x": 2.39776,
+        "y": 0.35960000000000003
+      },
+      "nextControl": {
+        "x": 2.39776,
+        "y": 0.8596
+      },
+      "isLocked": true,
+      "linkedName": "Blue Audience Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 2.048114,
+        "y": 0.25146
+      },
+      "prevControl": {
+        "x": 2.048114,
+        "y": 0.0014600000000000168
+      },
+      "nextControl": {
+        "x": 2.048114,
+        "y": 0.50146
+      },
+      "isLocked": true,
+      "linkedName": "Blue Audience Start"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Landmarks",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

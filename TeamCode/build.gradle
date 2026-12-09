@@ -22,8 +22,47 @@ android {
     packagingOptions {
         jniLibs.useLegacyPackaging true
     }
+
+    // PathPlanner saves autos and paths in src/main/deploy/pathplanner. This packs that folder into
+    // the robot app, so every code deploy carries the latest autos (pathplanner/PathPlannerFiles reads them).
+    sourceSets {
+        main {
+            assets.srcDirs += 'src/main/deploy'
+        }
+    }
+
+    // Laptop tests (src/test/java) run on the laptop's JVM, no robot: ./gradlew :TeamCode:testDebugUnitTest
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+// pushAutos: copy PathPlanner's folder to the robot in seconds, no app install (robot connected over
+// USB or its Wi-Fi, as for a deploy). PathPlannerFiles reads /sdcard/FIRST/pathplanner first when it is
+// there. It deletes the robot's copy first, so an auto deleted in PathPlanner goes from the robot too.
+// A full install deletes it as well, so an old push never hides the newer autos in the app.
+def robotAutos = '/sdcard/FIRST/pathplanner'
+tasks.register('clearPushedAutos', Exec) {
+    group = 'install'
+    description = 'Deletes the autos pushAutos put on the robot.'
+    doFirst { executable = androidComponents.sdkComponents.adb.get().asFile }
+    args 'shell', 'rm', '-rf', robotAutos
+}
+tasks.register('pushAutos', Exec) {
+    group = 'install'
+    description = 'Copies src/main/deploy/pathplanner to the robot (no app install).'
+    dependsOn 'clearPushedAutos'
+    doFirst { executable = androidComponents.sdkComponents.adb.get().asFile }
+    args 'push', file('src/main/deploy/pathplanner').path, robotAutos
+}
+tasks.matching { it.name == 'installDebug' || it.name == 'installRelease' }.configureEach {
+    dependsOn 'clearPushedAutos'
 }
 
 dependencies {
     implementation project(':FtcRobotController')
+
+    testImplementation 'junit:junit:4.13.2'
+    // Android's org.json is only a stub on the laptop; this is the real one for the PathPlanner tests.
+    testImplementation 'org.json:json:20240303'
 }
