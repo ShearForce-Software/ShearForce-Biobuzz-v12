@@ -61,7 +61,15 @@ public class TransferConfig {
     public static float BLUE_MIN_RATIO = 0.38f;         // Min blue/total ratio for Blue ball
     public static float YELLOW_BLUE_MAX = 0.28f;
     public static float YELLOW_RED_MIN_RATIO = 0.29f;   // Min red ratio for Yellow ball
-    public static float YELLOW_GREEN_MIN_RATIO = 0.30f; // Min green ratio for Yellow ball (raised from 0.30f to differentiate from Red)
+    public static float YELLOW_GREEN_MIN_RATIO = 0.40f; // Min green ratio for Yellow ball (raised from 0.30f to differentiate from Red)
+
+    /*
+    Nectar and Pollen RBG Values
+
+    🐝 Red nectar: R: 0.47 B: 0.21 G: 0.32
+    🐝 Blue nectar: R: 0.10 B: 0.67 G: 0.23
+    🐝 Pollen: R: 0.29 B: 0.19 G: 0.52
+     */
 
     public static boolean AUTO_TRANSFER = true;
 
