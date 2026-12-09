@@ -35,10 +35,10 @@ public class BiobuzzPathPlannerAuto extends IvyPathPlannerOpMode {
         intake = new IntakeSubsystem(hardwareMap);
         transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);
-        camera = new CameraSubsystem(hardwareMap);
+        //camera = new CameraSubsystem(hardwareMap);
 
         // Query camera control bounds and apply settings
-        camera.queryCameraControlBoundsAndApply();
+        //camera.queryCameraControlBoundsAndApply();
 
         commands.register("intakeIn", intake::turnOnCommand)
                 .register("intakeOff", intake::turnOffCommand)
@@ -74,7 +74,7 @@ public class BiobuzzPathPlannerAuto extends IvyPathPlannerOpMode {
     public void stop() {
         super.stop();
         if (transfer != null) transfer.stopColorSensorThread();
-        if (camera != null) camera.close();
+        //if (camera != null) camera.close();
         if (follower != null) MatchConfig.currentPose = follower.pose();
     }
 }
