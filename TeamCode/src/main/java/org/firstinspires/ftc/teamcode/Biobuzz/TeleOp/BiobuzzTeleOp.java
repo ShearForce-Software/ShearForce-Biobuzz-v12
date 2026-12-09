@@ -47,7 +47,7 @@ public class BiobuzzTeleOp extends OpMode {
     IMU imu;
 
     // Driver States
-    private boolean isFieldCentric = false; // Default to Robot Centric mode
+    private boolean isFieldCentric = true; // Default to Field Centric mode
     private boolean visionHeadingCorrectionEnabled = false;
 
     // Operator States
@@ -398,8 +398,8 @@ public class BiobuzzTeleOp extends OpMode {
             // Effective heading relative to the driver standing behind driver station glass
             double robotHeading = follower.pose().heading() - allianceHeadingOffset;
 
-            final double cos = Math.cos(-robotHeading);
-            final double sin = Math.sin(-robotHeading);
+            final double cos = Math.cos(robotHeading);
+            final double sin = Math.sin(robotHeading);
             targetForward = forward * cos - strafe * sin;
             targetStrafe = forward * sin + strafe * cos;
         }
