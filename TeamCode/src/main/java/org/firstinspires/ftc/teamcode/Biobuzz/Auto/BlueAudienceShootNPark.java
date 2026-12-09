@@ -38,7 +38,7 @@ public class BlueAudienceShootNPark extends LinearOpMode {
 
         MatchConfig.allianceColor = MatchConfig.AllianceColor.BLUE;
         // Instantiate subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
