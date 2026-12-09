@@ -42,7 +42,8 @@ public class BiobuzzTeleOp extends OpMode {
     private IntakeSubsystem intake;
     private TransferSubsystem transfer;
     private ShooterSubsystem shooter;
-    private CameraSubsystem camera;
+    private CameraSubsystem camera = null;
+
 
     IMU imu;
 
@@ -76,7 +77,7 @@ public class BiobuzzTeleOp extends OpMode {
         intake = new IntakeSubsystem(hardwareMap);
         transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);
-        camera = new CameraSubsystem(hardwareMap);
+        //camera = new CameraSubsystem(hardwareMap);
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "leftFront_leftOdometry");
         backLeftDrive = hardwareMap.get(DcMotor.class, "leftRear");
@@ -99,7 +100,9 @@ public class BiobuzzTeleOp extends OpMode {
         imu.resetYaw();
 
         // Disable camera streaming during match play to minimize CPU and network load
-        camera.stopDashboardStream();
+        if (camera != null) {
+            camera.stopDashboardStream();
+        }
 
         // Enable bulk caching on all REV Lynx modules (AUTO mode)
         List<LynxModule> allModules = hardwareMap.getAll(LynxModule.class);
@@ -463,8 +466,8 @@ public class BiobuzzTeleOp extends OpMode {
                 shooter.isRunning() ? "RUNNING" : "STOPPED", shooter.getTargetVelocity(), shooter.getAverageVelocity()));
         telemetry.addData("Shooter Servos", String.format(Locale.US, "Mode: %s | Hood: %.0f ",
             shooter.isPollenPosition() ? "POLLEN" : "NECTAR", shooter.getHoodPosition()));
-        telemetry.addData("Intake Motor", String.format(Locale.US, "Status: %s | Actual: %.1f ticks/s",
-                intakeOn ? "ON" : "OFF", intake.getVelocity()));
+        telemetry.addData("Intake Motor", String.format(Locale.US, "Status: %s | Actual: %.1f ticks/s | Current: %.2f A",
+                intakeOn ? "ON" : "OFF", intake.getVelocity(), intake.getCurrentAmps()));
         telemetry.addData("Transfer System", String.format(Locale.US, "Power: %.2f | Raw Ticks: %.0f ",
                 transfer.getPower(), transfer.getRawTicks()));
         telemetry.addData("AUTO TRANSFER", TransferConfig.AUTO_TRANSFER ? "ENABLED" : "DISABLED");

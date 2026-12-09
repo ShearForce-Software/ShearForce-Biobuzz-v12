@@ -61,7 +61,7 @@ This file tracks the upcoming software tasks.
   - [✅] (Carlos) Test intake gate servos
   - [✅] (Mary) Verify ramp sensors working to detect difference between Nectar versus Pollen
   - [✅] Tune intake velocity to be minimal needed to reduce battery drain
-  - [ ] (Gianna) **Add amp load telemetry for intake motor, then collect amp data for different speeds**
+  - [✅] (Gianna) **Add amp load telemetry for intake motor, then collect amp data for different speeds**
   - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
   
 - **Transfer Subsystem**
