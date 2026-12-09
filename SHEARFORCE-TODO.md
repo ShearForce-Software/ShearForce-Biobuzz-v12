@@ -32,10 +32,10 @@ This file tracks the upcoming software tasks.
 - [✅] Verify all autonomous routes saved in turtle format
 - [✅] (Amelia) Create and VERIFY MVP+ routes to shoot 4 balls before parking
 - [✅] (Mary) Test and verify teleOp knows the correct alliance after autonomous
-- [ ] (Shrey) **Re-run Pedro Calibration**
+- [✅] (Shrey and Carlos) Re-run Pedro Calibration
 - [ ] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
 - [ ]  **FIX / Verify target steering button (G1: square) working**
-- [ ] Verify Red/Blue Alliance switch button working again (G1: share + circle)
+- [✅] Verify Red/Blue Alliance switch button working again (G1: share + circle)
 - [ ] Make all auto routes start from the same position
 - [ ] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
 - [ ] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
@@ -106,7 +106,7 @@ This file tracks the upcoming software tasks.
   - [ ] Add motor current monitoring and Jam / Stall protection for the turret motor and alert the driver if a stall/jam is detected.
 
 ## 📷 Vision & Localization 📷
-- [ ] (Gianna) **Disable creation of the camera subsystem until they actually install the camera**
+- [✅] (Gianna) Disable creation of the camera subsystem until they actually install the camera
 - [ ] Verify camera is working on new BIOBUZZ robot once installed
   - Using the biobuzz.xml config file and the CameraTunerOpMode
   - May need to update biobuzz.xml config file for the actual camera ID**
