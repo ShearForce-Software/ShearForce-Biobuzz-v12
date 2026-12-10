@@ -42,15 +42,60 @@
           }
         },
         {
-          "type": "path",
+          "type": "parallel",
           "data": {
-            "pathName": "TV Start to Garden"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Start to Garden"
+                }
+              }
+            ]
           }
         },
         {
-          "type": "path",
+          "type": "parallel",
           "data": {
-            "pathName": "Garden to Audience Shoot1"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Garden Intake"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Garden to Audience Shoot1"
+                }
+              }
+            ]
           }
         },
         {
@@ -66,15 +111,46 @@
           }
         },
         {
-          "type": "path",
+          "type": "parallel",
           "data": {
-            "pathName": "TV Shoot2 to TV Park Ready"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopFlywheels"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopTransfer"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Shoot2 to Park B Ready"
+                }
+              }
+            ]
           }
         },
         {
           "type": "path",
           "data": {
             "pathName": "Park B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
           }
         }
       ]

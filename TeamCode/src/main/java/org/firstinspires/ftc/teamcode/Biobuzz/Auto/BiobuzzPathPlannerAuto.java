@@ -41,16 +41,19 @@ public class BiobuzzPathPlannerAuto extends IvyPathPlannerOpMode {
         //camera.queryCameraControlBoundsAndApply();
 
         commands.register("intakeIn", intake::turnOnCommand)
+                .register("intakeOn", intake::turnOnCommand)
                 .register("intakeOff", intake::turnOffCommand)
                 .register("depollinatorDown", intake::depollinatorDownCommand)
                 .register("depollinatorUp", intake::depollinatorUpCommand)
                 .register("shootAll", transfer::shootAllBallsCommand)
                 .register("stopTransfer", transfer::stopCommand)
                 .register("spinUp", () -> Commands.instant(shooter::startFlywheels))
+                .register("startFlywheels", () -> Commands.instant(shooter::startFlywheels))
                 .register("stopFlywheels", shooter::stopFlywheelsCommand)
                 .register("setPollen", shooter::setPollenPositionCommand)
                 .register("setNectar", shooter::setNectarPositionCommand)
-                .register("hoodDefault", shooter::hoodDefaultPositionCommand);
+                .register("hoodDefault", shooter::hoodDefaultPositionCommand)
+                .register("storePose", () -> Commands.instant(() -> MatchConfig.currentPose = follower.pose()));
     }
 
     @Override

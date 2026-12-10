@@ -20,7 +20,7 @@ public class RepoAutosTest {
     private static final List<String> NAMES = Arrays.asList(
             "intakeIn", "intakeOut", "intakeStop", "intakeHold", "spinUp", "shootAll", "spinDown",
             "intakeOff", "depollinatorDown", "depollinatorUp", "stopTransfer", "stopFlywheels",
-            "setPollen", "setNectar", "hoodDefault");
+            "setPollen", "setNectar", "hoodDefault", "setPose");
     private static final List<String> CONDITIONS = Arrays.asList("ifIntakeLoaded", "ifIntakeEmpty");
 
     /** The same names as the robot, with each command just its name. */

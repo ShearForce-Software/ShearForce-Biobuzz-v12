@@ -35,7 +35,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "TV Start to Flower Out"
+                  "pathName": "TV Start to TV Flower Out"
                 }
               }
             ]
@@ -131,6 +131,12 @@
           "type": "path",
           "data": {
             "pathName": "Park B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
           }
         }
       ]

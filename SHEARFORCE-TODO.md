@@ -33,9 +33,14 @@ This file tracks the upcoming software tasks.
 - [✅] (Amelia) Create and VERIFY MVP+ routes to shoot 4 balls before parking
 - [✅] (Mary) Test and verify teleOp knows the correct alliance after autonomous
 - [✅] (Shrey and Carlos) Re-run Pedro Calibration
-- [ ] (Mary) **Verify / Fix field-centric drive controls to not be backward after autonomous run**
-- [ ]  **FIX / Verify target steering button (G1: square) working**
 - [✅] Verify Red/Blue Alliance switch button working again (G1: share + circle)
+- [ ] **Run foresight TUNER again**
+- [ ] **Verify we know how to use the deploy autos (without a reboot) method**
+- [ ] **Verify / Fix field-centric drive controls to not be backward after autonomous run**
+- [ ] **FIX / Verify target steering button (G1: square) working**
+- [ ] **Verify PathPlanning Blue stores the position correctly for teleop**
+- [ ] Create MVP routes to shoot 4 balls and park in the new PathPlanner tool
+- [ ] Fix the names of the drive motors in the config file to be normal
 - [ ] Make all auto routes start from the same position
 - [ ] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
 - [ ] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots

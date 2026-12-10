@@ -89,6 +89,12 @@
           "data": {
             "pathName": "Park A"
           }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
+          }
         }
       ]
     }

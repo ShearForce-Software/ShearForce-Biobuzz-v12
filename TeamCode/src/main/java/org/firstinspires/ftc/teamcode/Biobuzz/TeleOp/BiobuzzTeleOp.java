@@ -94,6 +94,11 @@ public class BiobuzzTeleOp extends OpMode {
         frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         imu = hardwareMap.get(IMU.class, "imu");
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));
         imu.initialize(parameters);
@@ -158,11 +163,7 @@ public class BiobuzzTeleOp extends OpMode {
         //previousGamepad2.copy(currentGamepad2);
         //currentGamepad1.copy(gamepad1);
         //currentGamepad2.copy(gamepad2);
-
-        // Update subsystem states
         if (follower != null) follower.update();
-        if (shooter != null) shooter.update();
-        if (transfer != null) transfer.update();
 
         // =========================================================================
         // GAMEPAD 1: DRIVER CONTROLS (Drive Mode & Heading Reset)
@@ -379,6 +380,10 @@ public class BiobuzzTeleOp extends OpMode {
                 MatchConfig.updateActiveHiveFromPosition(follower.pose());
             }
         }
+
+        // Update subsystem states
+        if (shooter != null) shooter.update();
+        if (transfer != null) transfer.update();
 
         // =========================================================================
         // TELEMETRY OUTPUTS (Called at 5 Hz rate -> 200 ms interval)

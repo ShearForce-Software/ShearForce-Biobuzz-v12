@@ -110,13 +110,13 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "TV Shoot2 to Flower Out"
+                  "pathName": "TV Shoot2 to Audience Flower Out"
                 }
               },
               {
                 "type": "named",
                 "data": {
-                  "name": "intakeIn"
+                  "name": "Intake on"
                 }
               },
               {
@@ -184,7 +184,7 @@
               {
                 "type": "path",
                 "data": {
-                  "pathName": "TV Shoot2 to TV Park Ready"
+                  "pathName": "TV Shoot2 to Park B Ready"
                 }
               },
               {
@@ -212,6 +212,12 @@
           "type": "path",
           "data": {
             "pathName": "Park B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
           }
         }
       ]

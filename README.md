@@ -126,12 +126,12 @@ preview gets the path's shape right but its timing only roughly.
 ## Deploying autos onto the robot
 
 Either:
-- **Deploy** the code: every deploy packs `src/main/deploy/pathplanner` into the app.
-- Or **`./gradlew :TeamCode:pushAutos`** (robot connected as for a deploy): copies just the PathPlanner files
-  to the robot in a couple of seconds, no app install. A pushed copy wins over the app's until the next full
-  deploy, which deletes it.
+- **Deploy** the code: every full app deploy packs `src/main/deploy/pathplanner` into the app.
+- **Fast Push without reinstalling the app (takes ~2 seconds, no robot reboot required):**
+  - **Method 1 (Android Studio Gradle Panel):** Open the **Gradle** tab on the right sidebar of Android Studio, expand `TeamCode` ➜ `Tasks` ➜ `install`, and **double-click `pushAutos`**. (Once run once, it populates in your run configuration toolbar for 1-click execution).
+  - **Method 2 (Command Line / Scripts):** Run `./gradlew :TeamCode:pushAutos` in your terminal, or double-click **`push-autos.bat`** (Windows) / run `./push-autos.sh` (Mac/Linux) in the project root.
 
-Autos are read at INIT, so re-INIT after a push.
+A pushed copy on the robot (`/sdcard/FIRST/pathplanner`) overrides the app's internal assets until the next full app deploy. Autos are read at INIT, so simply re-INIT on the Driver Hub after pushing.
 
 ## Running the Auto
 
