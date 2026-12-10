@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.6096,
+        "y": 1.1554082069253673
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.3412500010901933,
+        "y": 0.7030683923658241
+      },
+      "isLocked": false,
+      "linkedName": "Red Audience Flower Back"
+    },
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 0.6096
+      },
+      "prevControl": {
+        "x": 0.9864511734628603,
+        "y": 0.9664676915542297
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red Audience Shoot1"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

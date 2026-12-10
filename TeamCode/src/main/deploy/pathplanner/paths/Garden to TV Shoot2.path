@@ -1,0 +1,70 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.2794,
+        "y": 0.2794
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 0.8484362847917799,
+        "y": 0.8015377966877116
+      },
+      "isLocked": false,
+      "linkedName": "Red Garden End"
+    },
+    {
+      "anchor": {
+        "x": 0.596889848597232,
+        "y": 1.8162505393030055
+      },
+      "prevControl": {
+        "x": 0.4361986076254102,
+        "y": 1.1170264907499428
+      },
+      "nextControl": {
+        "x": 0.7546393085836433,
+        "y": 2.5026738651898226
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.9144,
+        "y": 2.8194
+      },
+      "prevControl": {
+        "x": 0.7461123107465402,
+        "y": 2.2468639300767226
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red TV Shoot2"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 45.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}
