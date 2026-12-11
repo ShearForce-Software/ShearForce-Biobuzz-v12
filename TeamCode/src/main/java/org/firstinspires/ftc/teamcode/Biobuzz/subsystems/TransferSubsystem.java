@@ -423,7 +423,12 @@ public class TransferSubsystem {
             }
 
             // Check if ball is present based on distance reading
-            boolean present = (cachedDistanceMm[i] <= TransferConfig.DISTANCE_THRESHOLD_MM);
+            boolean present = (cachedDistanceMm[i] <= TransferConfig.DISTANCE_THRESHOLD_MM_TRANSFER);
+            if (i == SENSOR_RAMP_FRONT) {
+                present = (cachedDistanceMm[i] <= TransferConfig.DISTANCE_THRESHOLD_MM_FRONT_RAMP);
+            } else if (i == SENSOR_RAMP_BACK){
+                present = (cachedDistanceMm[i] <= TransferConfig.DISTANCE_THRESHOLD_MM_BACK_RAMP);
+            }
             cachedBallPresent[i] = present;
 
             if (present) {

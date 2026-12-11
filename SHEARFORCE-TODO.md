@@ -79,8 +79,8 @@ This file tracks the upcoming software tasks.
   - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
   - [✅] (Shrey and Gianna) Test and verify ability to move exactly 1 slot without overshooting in TeleOp
   - [✅] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
-  - [ ] (Mary) **Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue**
-  - [ ] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
+  - [✅] (Mary) **Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue**
+  - [✅] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
   - [ ] Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4
   - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
     

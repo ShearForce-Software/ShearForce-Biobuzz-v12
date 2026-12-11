@@ -1,0 +1,106 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "spinUp"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "hoodDefault"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "setPollen"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Audience Start to Garden"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Garden to Audience Start"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Audience Start to Park A Ready"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Park A"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Biobuzz",
+  "choreoAuto": false
+}

@@ -56,7 +56,9 @@ public class TransferConfig {
     public static double CREEP_VELOCITY_TICKS_PER_SEC = -300.0;   // Slow reverse velocity for final alignment
 
     // Color Sensor Detection Thresholds (Combined Transfer & Intake Ramp)
-    public static double DISTANCE_THRESHOLD_MM = 40.0; // Distance in mm to consider a ball present
+    public static double DISTANCE_THRESHOLD_MM_TRANSFER = 40.0;
+    public static double DISTANCE_THRESHOLD_MM_BACK_RAMP = 40.0; // Distance in mm to consider a ball present
+    public static double DISTANCE_THRESHOLD_MM_FRONT_RAMP = 50.0;
     public static float RED_MIN_RATIO = 0.40f;          // Min red/total ratio for Red ball
     public static float BLUE_MIN_RATIO = 0.38f;         // Min blue/total ratio for Blue ball
     public static float YELLOW_BLUE_MAX = 0.28f;
