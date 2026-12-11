@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 0.3048,
-        "y": 2.1800
+        "y": 2.3074
       },
       "isLocked": false,
       "linkedName": null
@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 0.3048,
-        "y": 2.2000
+        "y": 2.0614
       },
       "nextControl": null,
       "isLocked": false,

@@ -201,6 +201,9 @@ public class TransferSubsystem {
         boolean wrongColorFront = isRampFrontBallPresent() && isWrongColor(frontColor);
         boolean wrongColorBack = isRampBackBallPresent() && isWrongColor(backColor);
 
+        boolean unknownColorFront = frontColor == BallColor.UNKNOWN;
+        boolean unknownColorBack = backColor == BallColor.UNKNOWN;
+
         // 1. REJECT: Wrong color ball detected at front or back ramp -> eject ball
         if (wrongColorFront || wrongColorBack) {
             closeFrontGate();
@@ -210,12 +213,12 @@ public class TransferSubsystem {
             }
         }
         // 2. ACCEPT FRONT: Valid ball at front ramp and transfer not full
-        else if (isRampFrontBallPresent() && getBallCount() < 4) {
+        else if (isRampFrontBallPresent() && getBallCount() < 4 && !unknownColorFront) {
             openFrontGate();
             closeBackGate();
         }
         // 3. ACCEPT BACK: Valid ball at back ramp and transfer not full
-        else if (isRampBackBallPresent() && getBallCount() < 4) {
+        else if (isRampBackBallPresent() && getBallCount() < 4 && !unknownColorBack) {
             openBackGate();
             closeFrontGate();
         }
@@ -448,7 +451,7 @@ public class TransferSubsystem {
                 float totalLight = rgba.red + rgba.green + rgba.blue;
 
                 if (totalLight <= 0.01f) {
-                    cachedBallColor[i] = BallColor.NONE;
+                    cachedBallColor[i] = BallColor.UNKNOWN;
                 } else {
                     float redRatio = rgba.red / totalLight;
                     float greenRatio = rgba.green / totalLight;
