@@ -1,0 +1,162 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "setPollen"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "spinUp"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "hoodDefault"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Start to Garden"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Garden Intake"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "Garden to Audience Shoot1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Audience Shoot1 to TV Shoot2"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopFlywheels"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopTransfer"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Shoot2 to Park B Ready"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Park B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Biobuzz",
+  "choreoAuto": false
+}

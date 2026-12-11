@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+
 /**
  * Subsystem for managing the Intake mechanism.
  * Features:
@@ -66,6 +68,13 @@ public class IntakeSubsystem {
 
     public double getVelocity() {
         return intakeMotor.getVelocity();
+    }
+
+    /**
+     * Returns the current drawn by the intake motor in Amperes (Amps).
+     */
+    public double getCurrentAmps() {
+        return intakeMotor.getCurrent(CurrentUnit.AMPS);
     }
 
     // --- Depollinator Servo Methods ---

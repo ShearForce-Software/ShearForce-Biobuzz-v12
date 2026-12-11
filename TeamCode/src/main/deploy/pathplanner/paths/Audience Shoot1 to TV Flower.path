@@ -1,0 +1,86 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.524,
+        "y": 0.6096
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.3408821713795476,
+        "y": 0.9832927448674877
+      },
+      "isLocked": false,
+      "linkedName": "Red Audience Shoot1"
+    },
+    {
+      "anchor": {
+        "x": 0.5926263496786807,
+        "y": 1.2619956798891585
+      },
+      "prevControl": {
+        "x": 1.2342939045980246,
+        "y": 0.42999377730466637
+      },
+      "nextControl": {
+        "x": 0.4399497246031324,
+        "y": 1.4599599396825376
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.7546393085836433,
+        "y": 2.4813563705970636
+      },
+      "prevControl": {
+        "x": 0.5936053721379481,
+        "y": 2.2901285710678003
+      },
+      "nextControl": {
+        "x": 1.2321511874614288,
+        "y": 3.048401726764434
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.19634,
+        "y": 2.9845
+      },
+      "prevControl": {
+        "x": 0.9294427642442613,
+        "y": 2.7456933035472666
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red TV Flower Back"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 90.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180.0
+  },
+  "useDefaultConstraints": true
+}

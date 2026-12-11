@@ -1,0 +1,40 @@
+{
+  "robotWidth": 0.4572,
+  "robotLength": 0.4572,
+  "holonomicMode": true,
+  "pathFolders": [
+    "Biobuzz",
+    "Landmarks"
+  ],
+  "autoFolders": [
+    "Biobuzz"
+  ],
+  "defaultMaxVel": 1.5,
+  "defaultMaxAccel": 1.5,
+  "defaultMaxAngVel": 360.0,
+  "defaultMaxAngAccel": 360.0,
+  "defaultNominalVoltage": 12.0,
+  "robotMass": 15.0,
+  "robotMOI": 0.5,
+  "robotTrackwidth": 0.4,
+  "driveWheelRadius": 0.052,
+  "driveGearing": 19.2,
+  "maxDriveSpeed": 1.5,
+  "driveMotorType": "krakenX60",
+  "driveCurrentLimit": 60.0,
+  "wheelCOF": 1.0,
+  "flModuleX": 0.18,
+  "flModuleY": 0.18,
+  "frModuleX": 0.18,
+  "frModuleY": -0.18,
+  "blModuleX": -0.18,
+  "blModuleY": 0.18,
+  "brModuleX": -0.18,
+  "brModuleY": -0.18,
+  "bumperOffsetX": 0.0,
+  "bumperOffsetY": 0.0,
+  "robotFeatures": [
+    "{\"name\":\"Circle\",\"type\":\"circle\",\"data\":{\"center\":{\"x\":0.0,\"y\":0.0},\"radius\":0.1,\"strokeWidth\":0.02,\"filled\":false}}",
+    "{\"name\":\"Line\",\"type\":\"line\",\"data\":{\"start\":{\"x\":0.0,\"y\":0.0},\"end\":{\"x\":0.2,\"y\":0.0},\"strokeWidth\":0.02}}"
+  ]
+}

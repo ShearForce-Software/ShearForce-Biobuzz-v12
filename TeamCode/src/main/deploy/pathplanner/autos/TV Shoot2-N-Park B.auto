@@ -1,0 +1,148 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 12.0
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "Intake on"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "depollinatorDown"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Start to TV Flower Out"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "TV Flower Intake"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 1.0
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "TV Flower Out"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "depollinatorUp"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Flower Out to TV Shoot1"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "parallel",
+          "data": {
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopFlywheels"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "stopTransfer"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOff"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "depollinatorUp"
+                }
+              },
+              {
+                "type": "path",
+                "data": {
+                  "pathName": "TV Shoot1 to Park B Ready"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Park B"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "storePose"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Biobuzz",
+  "choreoAuto": false
+}

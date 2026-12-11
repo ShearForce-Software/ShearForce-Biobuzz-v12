@@ -71,12 +71,9 @@ public class TransferSubsystem {
     public static final int SENSOR_LEFT = 1;
     public static final int SENSOR_RIGHT = 2;
     public static final int SENSOR_BOTTOM_FRONT = 3;
-    @Deprecated
-    public static final int SENSOR_BOTTOM_BACK = 3;
     public static final int SENSOR_RAMP_BACK = 4;
     public static final int SENSOR_RAMP_FRONT = 5;
     public static final int SENSOR_COUNT = 6;
-
     private final CRServo transferServo;
 
     private final Servo frontGateServo;
@@ -139,9 +136,9 @@ public class TransferSubsystem {
 
         // REV Through Bore Encoder plugged into a Control/Expansion Hub motor encoder port
         encoderMotor = hardwareMap.get(DcMotorEx.class, TransferConfig.ENCODER_NAME);
-        encoderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        encoderMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        encoderMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        //encoderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //encoderMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        //encoderMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Initialize cached normalized colors array and circuit breaker timers
         for (int i = 0; i < SENSOR_COUNT; ++i) {
@@ -376,7 +373,7 @@ public class TransferSubsystem {
      * This is the ONLY method permitted to make direct hardware access calls to the physical color sensors.
      */
     public void UpdateColorSensors() {
-        boolean transferRotating = isRotating() || isAdvancingSlot || controlState != TransferControlState.IDLE;
+        boolean transferRotating = isRotating() || isAdvancingSlot;
 
         if (transferRotating) {
             colorSensorDataValid = false;
@@ -519,7 +516,12 @@ public class TransferSubsystem {
     }
 
     public boolean isRotating() {
-        return Math.abs(transferServo.getPower()) > 0.01;
+        double power = 0.0;
+        try {
+            power = transferServo.getPower();
+        } catch (Exception ignored) {}
+        double velocity = getVelocityTicksPerSec();
+        return (!Double.isNaN(power) && Math.abs(power) > 0.05) || Math.abs(velocity) > 50.0;
     }
 
     public double getPower() {

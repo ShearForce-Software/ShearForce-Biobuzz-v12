@@ -1,41 +1,45 @@
 package org.firstinspires.ftc.teamcode.pedro;
 
-import com.pedropathing.algorithm.Foresight;
-import com.pedropathing.revhub.drivetrains.Mecanum;
-import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.pedropathing.tuning.autotune.Procedure;
 import com.pedropathing.tuning.autotune.Tuner;
 
-//import org.firstinspires.ftc.teamcode.summerPedro.pedro.Constants;
 import org.firstinspires.ftc.teamcode.Biobuzz.pedro.Constants;
 import org.firstinspires.ftc.teamcode.pedro.procedures.ForesightTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.MecanumTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.PinpointTuner;
 import org.firstinspires.ftc.teamcode.pedro.procedures.Tests;
 
+/**
+ * AutoTune's menu. When the Robot Controller app starts, Pedro's tuning library finds these @Tuner
+ * methods and lists them on the page the robot hosts at http://192.168.43.1:10158 (robot Wi-Fi, any
+ * browser). Run them in this order on a new chassis; Constants says where each answer goes.
+ *
+ * procedures/ is a copy of Pedro's Quickstart (github.com/Pedro-Pathing/Quickstart). If AutoTune
+ * misbehaves after a Pedro update, copy that folder again from the Quickstart.
+ */
 public class Tuning {
-    // Tuners go here
+
+    /** Spins each motor and asks which way it went: names and directions for Constants.MECANUM. */
     @Tuner
     public static Procedure mecanumTuner() {
         return new MecanumTuner();
     }
+
+    /** Push forward, push left, turn 180: pod directions and offsets for Constants.PINPOINT. */
     @Tuner
     public static Procedure pinpointTuner() {
         return new PinpointTuner();
     }
 
-   @Tuner
-    public static Procedure tests() {
-        return new Tests(hardwareMap -> new Mecanum(hardwareMap, Constants.drivetrainConfig),
-                (hardwareMap -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig)),
-                () -> new Foresight(Constants.foresightConfig));
-    }
-
+    /** Driving measurements; prints the lambda for Constants.FORESIGHT. */
     @Tuner
     public static Procedure foresightTuner() {
-        return new ForesightTuner(
-                (hardwareMap) -> new PinpointLocalizer(hardwareMap, Constants.localizerConfig),
-                (hardwareMap) -> new Mecanum(hardwareMap, Constants.drivetrainConfig)
-        );
+        return new ForesightTuner(Constants::localizer, Constants::drivetrain);
+    }
+
+    /** Line, curve and hold tests on the numbers in Constants. */
+    @Tuner
+    public static Procedure tests() {
+        return new Tests(Constants::drivetrain, Constants::localizer, Constants::foresight);
     }
 }

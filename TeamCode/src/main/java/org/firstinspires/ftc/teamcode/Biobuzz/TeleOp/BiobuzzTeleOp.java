@@ -42,7 +42,8 @@ public class BiobuzzTeleOp extends OpMode {
     private IntakeSubsystem intake;
     private TransferSubsystem transfer;
     private ShooterSubsystem shooter;
-    private CameraSubsystem camera;
+    private CameraSubsystem camera = null;
+
 
     IMU imu;
 
@@ -72,11 +73,11 @@ public class BiobuzzTeleOp extends OpMode {
     @Override
     public void init() {
         // Instantiate Subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         intake = new IntakeSubsystem(hardwareMap);
         transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);
-        camera = new CameraSubsystem(hardwareMap);
+        //camera = new CameraSubsystem(hardwareMap);
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "leftFront_leftOdometry");
         backLeftDrive = hardwareMap.get(DcMotor.class, "leftRear");
@@ -93,13 +94,20 @@ public class BiobuzzTeleOp extends OpMode {
         frontRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRightDrive.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
+        frontLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeftDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRightDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         imu = hardwareMap.get(IMU.class, "imu");
         IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.RIGHT, RevHubOrientationOnRobot.UsbFacingDirection.FORWARD));
         imu.initialize(parameters);
         imu.resetYaw();
 
         // Disable camera streaming during match play to minimize CPU and network load
-        camera.stopDashboardStream();
+        if (camera != null) {
+            camera.stopDashboardStream();
+        }
 
         // Enable bulk caching on all REV Lynx modules (AUTO mode)
         List<LynxModule> allModules = hardwareMap.getAll(LynxModule.class);
@@ -155,11 +163,7 @@ public class BiobuzzTeleOp extends OpMode {
         //previousGamepad2.copy(currentGamepad2);
         //currentGamepad1.copy(gamepad1);
         //currentGamepad2.copy(gamepad2);
-
-        // Update subsystem states
         if (follower != null) follower.update();
-        if (shooter != null) shooter.update();
-        if (transfer != null) transfer.update();
 
         // =========================================================================
         // GAMEPAD 1: DRIVER CONTROLS (Drive Mode & Heading Reset)
@@ -377,6 +381,10 @@ public class BiobuzzTeleOp extends OpMode {
             }
         }
 
+        // Update subsystem states
+        if (shooter != null) shooter.update();
+        if (transfer != null) transfer.update();
+
         // =========================================================================
         // TELEMETRY OUTPUTS (Called at 5 Hz rate -> 200 ms interval)
         // =========================================================================
@@ -463,8 +471,8 @@ public class BiobuzzTeleOp extends OpMode {
                 shooter.isRunning() ? "RUNNING" : "STOPPED", shooter.getTargetVelocity(), shooter.getAverageVelocity()));
         telemetry.addData("Shooter Servos", String.format(Locale.US, "Mode: %s | Hood: %.0f ",
             shooter.isPollenPosition() ? "POLLEN" : "NECTAR", shooter.getHoodPosition()));
-        telemetry.addData("Intake Motor", String.format(Locale.US, "Status: %s | Actual: %.1f ticks/s",
-                intakeOn ? "ON" : "OFF", intake.getVelocity()));
+        telemetry.addData("Intake Motor", String.format(Locale.US, "Status: %s | Actual: %.1f ticks/s | Current: %.2f A",
+                intakeOn ? "ON" : "OFF", intake.getVelocity(), intake.getCurrentAmps()));
         telemetry.addData("Transfer System", String.format(Locale.US, "Power: %.2f | Raw Ticks: %.0f ",
                 transfer.getPower(), transfer.getRawTicks()));
         telemetry.addData("AUTO TRANSFER", TransferConfig.AUTO_TRANSFER ? "ENABLED" : "DISABLED");

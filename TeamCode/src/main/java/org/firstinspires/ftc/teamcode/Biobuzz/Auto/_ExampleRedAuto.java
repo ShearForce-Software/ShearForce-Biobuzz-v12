@@ -53,7 +53,7 @@ public class _ExampleRedAuto extends LinearOpMode {
         MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
 
         // Instantiate Pedro Follower and Subsystems
-        follower = Constants.create(hardwareMap);
+        follower = Constants.createFollower(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
         TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
