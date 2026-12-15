@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.6002,
-        "y": 0.2286
+        "x": 1.586471263602782,
+        "y": 0.2794
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.4177196259917637,
-        "y": 0.3994827466475599
+        "x": 1.4039908895945457,
+        "y": 0.45028274664755985
       },
       "isLocked": false,
       "linkedName": "Red Audience Start"
