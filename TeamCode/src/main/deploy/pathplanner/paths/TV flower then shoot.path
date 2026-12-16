@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 1.2020043030967509,
-        "y": 3.2692229824392625
+        "x": 1.2001355550439403,
+        "y": 3.2444500915853367
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.2014452759014655,
-        "y": 2.7341381233178073
+        "x": 1.199576527848655,
+        "y": 2.7093652324638815
       },
       "isLocked": false,
       "linkedName": null
@@ -17,11 +17,11 @@
     {
       "anchor": {
         "x": 1.530664377307735,
-        "y": 3.375
+        "y": 3.35
       },
       "prevControl": {
         "x": 1.6066535760859864,
-        "y": 3.136828545646126
+        "y": 3.111828545646126
       },
       "nextControl": null,
       "isLocked": false,
@@ -42,13 +42,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Biobuzz",
   "idealStartingState": {
-    "velocity": 0,
-    "rotation": 0.0
+    "velocity": 0.0,
+    "rotation": 90.0
   },
   "useDefaultConstraints": true
 }

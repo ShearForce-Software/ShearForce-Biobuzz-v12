@@ -4,31 +4,36 @@
     {
       "anchor": {
         "x": 1.518,
-        "y": 3.2989907602670026
+        "y": 3.35
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.6528677221970893,
-        "y": 3.0311253138644876
+        "x": 1.6776106494040584,
+        "y": 3.0340246202679477
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 1.201075866107288,
-        "y": 3.2989907602670026
+        "x": 1.2025952747031952,
+        "y": 3.2375980153916974
       },
       "prevControl": {
-        "x": 1.210293877792552,
-        "y": 2.7748033587234135
+        "x": 1.2118132863884592,
+        "y": 2.7134106138481084
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 1.0,
+      "rotationDegrees": 90.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -48,7 +53,7 @@
   "folder": "Biobuzz",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }

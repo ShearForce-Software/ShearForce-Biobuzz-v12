@@ -5,15 +5,22 @@
     "data": {
       "commands": [
         {
-          "type": "named",
+          "type": "parallel",
           "data": {
-            "name": "hoodDefault"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "spinUp"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "hoodDefault"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "spinUp"
+                }
+              }
+            ]
           }
         },
         {
@@ -29,15 +36,21 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "Intake on"
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "Red Audience Hive to Garden"
           }
         },
         {
-          "type": "named",
+          "type": "wait",
           "data": {
-            "name": "Intake on"
+            "waitTime": 0.2
           }
         },
         {
@@ -47,9 +60,22 @@
           }
         },
         {
-          "type": "named",
+          "type": "parallel",
           "data": {
-            "name": "shootAll"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "shootAll"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.1
           }
         },
         {
@@ -65,21 +91,34 @@
           }
         },
         {
+          "type": "wait",
+          "data": {
+            "waitTime": 1.75
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "TV flower then shoot"
           }
         },
         {
-          "type": "named",
+          "type": "parallel",
           "data": {
-            "name": "depollinatorUp"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "shootAll"
+            "commands": [
+              {
+                "type": "named",
+                "data": {
+                  "name": "shootAll"
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "depollinatorUp"
+                }
+              }
+            ]
           }
         }
       ]
