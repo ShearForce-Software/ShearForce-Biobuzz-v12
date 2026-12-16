@@ -59,11 +59,12 @@ public class TransferConfig {
     public static double DISTANCE_THRESHOLD_MM_TRANSFER = 40.0;
     public static double DISTANCE_THRESHOLD_MM_BACK_RAMP = 40.0; // Distance in mm to consider a ball present
     public static double DISTANCE_THRESHOLD_MM_FRONT_RAMP = 50.0;
-    public static float RED_MIN_RATIO = 0.40f;          // Min red/total ratio for Red ball
+
+    public static float RED_MIN_RATIO = 0.35f;          // Min red/total ratio for Red ball
     public static float BLUE_MIN_RATIO = 0.38f;         // Min blue/total ratio for Blue ball
-    public static float YELLOW_BLUE_MAX = 0.28f;
-    public static float YELLOW_RED_MIN_RATIO = 0.29f;   // Min red ratio for Yellow ball
-    public static float YELLOW_GREEN_MIN_RATIO = 0.40f; // Min green ratio for Yellow ball (raised from 0.30f to differentiate from Red)
+    public static float YELLOW_BLUE_MAX = 0.31f;
+    public static float YELLOW_RED_MIN_RATIO = 0.19f;   // Min red ratio for Yellow ball
+    public static float YELLOW_GREEN_MIN_RATIO = 0.25f; // Min green ratio for Yellow ball (raised from 0.30f to differentiate from Red)
 
     /*
     Nectar and Pollen RBG Values

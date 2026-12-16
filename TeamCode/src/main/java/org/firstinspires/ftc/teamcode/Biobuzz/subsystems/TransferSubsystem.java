@@ -43,6 +43,14 @@ public class TransferSubsystem {
     public float top_green_ratio = 0.0f;
     public float top_blue_ratio = 0.0f;
 
+    public float ramp_back_red_ratio = 0.0f;
+    public float ramp_back_green_ratio = 0.0f;
+    public float ramp_back_blue_ratio = 0.0f;
+
+    public float ramp_front_red_ratio = 0.0f;
+    public float ramp_front_green_ratio = 0.0f;
+    public float ramp_front_blue_ratio = 0.0f;
+
     public enum Slot {
         TOP(0, "Top"),
         LEFT(1, "Left"),
@@ -450,33 +458,39 @@ public class TransferSubsystem {
                 NormalizedRGBA rgba = cachedNormalizedColors[i];
                 float totalLight = rgba.red + rgba.green + rgba.blue;
 
-                if (totalLight <= 0.01f) {
-                    cachedBallColor[i] = BallColor.UNKNOWN;
-                } else {
-                    float redRatio = rgba.red / totalLight;
-                    float greenRatio = rgba.green / totalLight;
-                    float blueRatio = rgba.blue / totalLight;
-                    if (i == SENSOR_TOP) {
-                        top_red_ratio = redRatio;
-                        top_green_ratio = greenRatio;
-                        top_blue_ratio = blueRatio;
-                    }
+                float redRatio = rgba.red / totalLight;
+                float greenRatio = rgba.green / totalLight;
+                float blueRatio = rgba.blue / totalLight;
+                if (i == SENSOR_TOP) {
+                    top_red_ratio = redRatio;
+                    top_green_ratio = greenRatio;
+                    top_blue_ratio = blueRatio;
+                } else if (i == SENSOR_RAMP_BACK) {
+                    ramp_back_red_ratio = redRatio;
+                    ramp_back_green_ratio = greenRatio;
+                    ramp_back_blue_ratio = blueRatio;
+                } else if (i == SENSOR_RAMP_FRONT) {
+                    ramp_front_red_ratio = redRatio;
+                    ramp_front_green_ratio = greenRatio;
+                    ramp_front_blue_ratio = blueRatio;
+                }
 
-                    // 1. Blue Check (Blue has high blueRatio)
-                    if (blueRatio >= TransferConfig.BLUE_MIN_RATIO) {
-                        cachedBallColor[i] = BallColor.BLUE;
-                    } 
-                    // 2. Yellow Check (Yellow is the ONLY ball with HIGH Green >= 0.38)
-                    else if (redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO && greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO && blueRatio <= TransferConfig.YELLOW_BLUE_MAX) {
-                        cachedBallColor[i] = BallColor.YELLOW;
-                    } 
-                    // 3. Red Check (High Red, but lower Green < 0.38)
-                    else if (redRatio >= TransferConfig.RED_MIN_RATIO) {
-                        cachedBallColor[i] = BallColor.RED;
-                    } 
-                    else {
-                        cachedBallColor[i] = BallColor.UNKNOWN;
-                    }
+                // 1. Blue Check (Blue has high blueRatio)
+                if (blueRatio >= TransferConfig.BLUE_MIN_RATIO) {
+                    cachedBallColor[i] = BallColor.BLUE;
+                }
+                // 3. Red Check (High Red, but lower Green < 0.38)
+                else if (redRatio >= TransferConfig.RED_MIN_RATIO) {
+                    cachedBallColor[i] = BallColor.RED;
+                }
+                // 2. Yellow Check (Yellow is the ONLY ball with HIGH Green >= 0.38)
+                else if ((redRatio >= TransferConfig.YELLOW_RED_MIN_RATIO) &&
+                        (greenRatio >= TransferConfig.YELLOW_GREEN_MIN_RATIO) &&
+                        (blueRatio <= TransferConfig.YELLOW_BLUE_MAX)) {
+                    cachedBallColor[i] = BallColor.YELLOW;
+                }
+                else {
+                    cachedBallColor[i] = BallColor.UNKNOWN;
                 }
             } else {
                 // Ball is not present: skip reading color sensor and set color to NONE
