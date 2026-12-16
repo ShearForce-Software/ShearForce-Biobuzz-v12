@@ -508,9 +508,11 @@ public class BiobuzzTeleOp extends OpMode {
             telemetry.addData("Ramp Back Sensor", String.format(Locale.US, "Color: %s | Dist: %s",
                     transfer.detectSensorColor(TransferSubsystem.SENSOR_RAMP_BACK),
                     distRampBack == Double.MAX_VALUE ? "N/A" : String.format(Locale.US, "%.1f mm", distRampBack)));
+            telemetry.addData("Ramp Back RGB Values", String.format(Locale.US, "R: %s | G: %s | B: %s", transfer.ramp_back_red_ratio, transfer.ramp_back_green_ratio, transfer.ramp_back_blue_ratio));
             telemetry.addData("Ramp Front Sensor", String.format(Locale.US, "Color: %s | Dist: %s",
                     transfer.detectSensorColor(TransferSubsystem.SENSOR_RAMP_FRONT),
                     distRampFront == Double.MAX_VALUE ? "N/A" : String.format(Locale.US, "%.1f mm", distRampFront)));
+            telemetry.addData("Ramp Front RGB Values", String.format(Locale.US, "R: %s | G: %s | B: %s", transfer.ramp_front_red_ratio, transfer.ramp_front_green_ratio, transfer.ramp_front_blue_ratio));
         }
 
         // --- Controls Summary ---
