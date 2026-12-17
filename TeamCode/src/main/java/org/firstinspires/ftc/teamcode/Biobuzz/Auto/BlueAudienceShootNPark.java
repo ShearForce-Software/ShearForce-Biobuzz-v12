@@ -8,6 +8,7 @@ import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
@@ -23,6 +24,8 @@ import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.MatchConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 
+import java.util.List;
+
 // Pedro 3 + Ivy Core Framework Imports
 // Static Ivy Command Structure Imports
 
@@ -35,6 +38,12 @@ public class BlueAudienceShootNPark extends LinearOpMode {
     @Override
     public void runOpMode() {
         Scheduler.reset();
+
+        // Enable bulk caching on all REV Lynx modules (AUTO mode)
+        List<LynxModule> allModules = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule module : allModules) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
 
         MatchConfig.allianceColor = MatchConfig.AllianceColor.BLUE;
         // Instantiate subsystems

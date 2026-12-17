@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pathplanner;
 
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -62,6 +63,13 @@ public abstract class PathPlannerOpMode<C> extends OpMode {
     @Override
     public void init() {
         resetCommands();   // first: nothing left over from the last OpMode
+        
+        // Enable bulk caching on all REV Lynx modules (AUTO mode)
+        List<LynxModule> allModules = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule module : allModules) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+
         follower = Constants.createFollower(hardwareMap);
         registerWaits();
         registerCommands(commands);   // after: a robot may replace a wait with its own

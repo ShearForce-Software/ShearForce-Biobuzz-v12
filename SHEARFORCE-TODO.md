@@ -35,12 +35,12 @@ This file tracks the upcoming software tasks.
 - [✅] (Shrey and Carlos) Re-run Pedro Calibration
 - [✅] Verify Red/Blue Alliance switch button working again (G1: share + circle)
 - [ ] **Run foresight TUNER again**
-- [ ] **Verify we know how to use the deploy autos (without a reboot) method**
+- [✅] Verify we know how to use the deploy autos (without a reboot) method
 - [ ] **Verify / Fix field-centric drive controls to not be backward after autonomous run**
 - [ ] **FIX / Verify target steering button (G1: square) working**
 - [ ] **Verify PathPlanning Blue stores the position correctly for teleop**
 - [ ] Create MVP routes to shoot 4 balls and park in the new PathPlanner tool
-- [ ] Fix the names of the drive motors in the config file to be normal
+- [ ] **Fix the names of the drive motors in the config file to be same as Pedro defaults**
 - [ ] Make all auto routes start from the same position
 - [ ] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
 - [ ] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
@@ -79,8 +79,9 @@ This file tracks the upcoming software tasks.
   - [✅] (Shrey and Gianna) Add PIDF tuning for transfer system rotate CRServo
   - [✅] (Shrey and Gianna) Test and verify ability to move exactly 1 slot without overshooting in TeleOp
   - [✅] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
-  - [✅] (Mary) **Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue**
+  - [✅] (Mary) Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue
   - [✅] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
+  - [ ] (Mary) Fix color sensor logic to not check for "enough light"
   - [ ] Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4
   - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
     
