@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 0.61,
+        "y": 1.155
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 0.2692534152108244,
+        "y": 3.0874699114116764
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.586471263602782,
+        "y": 3.3655
+      },
+      "prevControl": {
+        "x": 2.06298704098677,
+        "y": 2.9192723265610736
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": "Red TV Start"
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -179.08363569913166
+  },
+  "useDefaultConstraints": true
+}
