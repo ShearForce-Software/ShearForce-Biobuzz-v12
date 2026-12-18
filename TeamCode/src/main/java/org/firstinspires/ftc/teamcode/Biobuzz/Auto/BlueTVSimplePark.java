@@ -41,12 +41,13 @@ public class BlueTVSimplePark extends LinearOpMode {
         // Target Poses
         Pose startPose = new Pose(111, 135, Math.toRadians(0));
         Pose parkPose = new Pose(129, 45, Math.toRadians(0));
-
+     //   Pose turnedParkPose= new Pose(129,45, Math.toRadians(180));
         // Set starting pose
         follower.setPose(startPose);
 
         // Pedro 3 Path API: Paths replace PathChain completely
         Path startToPark = line(startPose, parkPose).linear(startPose, parkPose);
+       // Path turnedPark = line(parkPose, turnedParkPose).linear(parkPose.heading(), turnedParkPose.heading());
 
 
 
@@ -56,6 +57,8 @@ public class BlueTVSimplePark extends LinearOpMode {
                         instant(matchTimer::reset),
 
                         follow(follower, startToPark),
+
+                  //      follow(follower, turnedPark),
 
 
                         // Save final pose for TeleOp

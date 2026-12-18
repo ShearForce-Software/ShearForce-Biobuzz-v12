@@ -1,0 +1,70 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.55,
+        "y": 0.3
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 1.55,
+        "y": 1.2999999999999998
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.679853428155699,
+        "y": 0.9786425144152099
+      },
+      "prevControl": {
+        "x": 0.9504359596193683,
+        "y": 0.9712203100397859
+      },
+      "nextControl": {
+        "x": 0.40927089669202943,
+        "y": 0.9860647187906338
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 0.4676698741453217,
+        "y": 2.329688817501695
+      },
+      "prevControl": {
+        "x": 0.46766987414532163,
+        "y": 1.3296888175016957
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 1.5,
+    "maxAcceleration": 1.5,
+    "maxAngularVelocity": 360.0,
+    "maxAngularAcceleration": 360.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "reversed": false,
+  "folder": "Biobuzz",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 0.0
+  },
+  "useDefaultConstraints": true
+}
