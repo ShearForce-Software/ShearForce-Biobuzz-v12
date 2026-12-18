@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 0.9370315224398015,
-        "y": 0.34924492429861553
+        "y": 0.3492449242986156
       },
       "isLocked": false,
       "linkedName": "Red Audience Start"
@@ -32,12 +32,12 @@
     },
     {
       "anchor": {
-        "x": 0.3048,
-        "y": 3.302
+        "x": 0.47633042737023507,
+        "y": 3.3147
       },
       "prevControl": {
-        "x": 1.3899006474478401,
-        "y": 3.2956846640404303
+        "x": 1.561431074818075,
+        "y": 3.3083846640404304
       },
       "nextControl": null,
       "isLocked": false,

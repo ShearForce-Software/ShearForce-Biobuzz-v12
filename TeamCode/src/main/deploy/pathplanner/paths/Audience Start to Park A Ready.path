@@ -20,7 +20,7 @@
         "y": 2.1348263699411443
       },
       "prevControl": {
-        "x": 1.5028884668380942,
+        "x": 1.5028884668380944,
         "y": -0.3288683800658907
       },
       "nextControl": null,
@@ -42,7 +42,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Biobuzz",

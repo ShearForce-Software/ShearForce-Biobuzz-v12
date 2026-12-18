@@ -48,7 +48,7 @@
               {
                 "type": "named",
                 "data": {
-                  "name": "Intake on"
+                  "name": "intakeOn"
                 }
               },
               {
@@ -61,15 +61,15 @@
           }
         },
         {
+          "type": "wait",
+          "data": {
+            "waitTime": 1.0
+          }
+        },
+        {
           "type": "parallel",
           "data": {
             "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "intakeOff"
-                }
-              },
               {
                 "type": "path",
                 "data": {
@@ -82,7 +82,19 @@
         {
           "type": "named",
           "data": {
+            "name": "intakeOff"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
             "name": "shootAll"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
           }
         },
         {

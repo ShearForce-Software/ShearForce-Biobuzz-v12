@@ -10,7 +10,6 @@ import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.pedropathing.revhub.drivetrains.MecanumConfig;
 import com.pedropathing.revhub.localizers.PinpointConfig;
 import com.pedropathing.revhub.localizers.PinpointLocalizer;
-import com.pedropathing.tuning.autotune.Procedure;
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -60,27 +59,34 @@ public class Constants {
     /** Paste the lines of the lambda AutoTune's Foresight procedure prints in here. */
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.373728248278548);
-                Controller secondaryTranslationalForward = Controller.proportional(0.13808260153621096);
-                Controller primaryTranslationalLateral = Controller.proportional(0.7081191365916527);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.2616310996788075);
+                Controller primaryTranslationalForward = Controller.proportional(0.46724682479479623);
+                Controller secondaryTranslationalForward = Controller.proportional(0.172635216696578);
+                Controller primaryTranslationalLateral = Controller.proportional(0.7347128583293242);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.27145676926354506);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.01333019373082681));
-                c.brake.set(Controller.proportionalFeedforward(0.011330664671202789));
+                c.coast.set(Controller.proportionalFeedforward(0.014264126872993894));
+                c.brake.set(Controller.proportionalFeedforward(0.01212450784204481));
 
-                c.headingFeedback.set(Controller.proportional(6.784335651333401));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.07494219354671006, 0.003042399546903096));
+                c.headingFeedback.set(Controller.proportional(7.081779175288553));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.068541097618011, 0.004164019812075558));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.11370269182337102, 0.06299910027998576));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0016581131119713607, 0.0018178908412914904));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.12955625416175826, 0.09511931609283304));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0010919195770702956, 0.0014769928642632255));
 
-                c.maxAchievableForwardVelocity.set(48.77635132111074);
-                c.maxAchievableStrafeVelocity.set(40.4924267790369);
-                c.naturalForwardDeceleration.set(30.643224074959452);
-                c.naturalStrafeDeceleration.set(69.12964362731563);
+                c.maxAchievableForwardVelocity.set(70.687295746683);
+                c.maxAchievableStrafeVelocity.set(55.44299219755076);
+                c.naturalForwardDeceleration.set(29.307438672207233);
+                c.naturalStrafeDeceleration.set(66.67799513455195);
+
+                // --- End-of-Path Position & Heading Hold Tuning (Eliminates Twitching) ---
+                c.holdPointTranslationalScaling.set(0.25); // Reduces aggressive translational corrections when holding position
+                c.holdPointHeadingScaling.set(0.20);      // Reduces aggressive heading corrections when holding position
+                c.maxBrakingPower.set(0.15);               // Limits max power during end-of-path braking/holding
+                c.translationalDeviationTolerance.set(1.0); // Opens up position tolerance window (1.0 inch)
+                c.headingDeviationTolerance.set(Math.toRadians(2.0)); // Opens up heading tolerance window (~2.0°)
             }
     );
 

@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.5445520359551828,
-        "y": 0.4999406323264915
+        "x": 1.3,
+        "y": 0.25000000000000006
       },
       "isLocked": false,
       "linkedName": null
@@ -20,8 +20,8 @@
         "y": 0.3
       },
       "prevControl": {
-        "x": 1.5561446808456625,
-        "y": 0.018855417003063646
+        "x": 1.8312117238864984,
+        "y": 0.29999999999999993
       },
       "nextControl": null,
       "isLocked": false,
@@ -42,13 +42,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Biobuzz",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }

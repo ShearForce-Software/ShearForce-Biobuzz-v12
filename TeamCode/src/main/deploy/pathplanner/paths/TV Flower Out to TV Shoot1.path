@@ -8,24 +8,40 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 1.5323672437109492,
-        "y": 3.1138314717634583
+        "x": 1.4663638548715652,
+        "y": 3.137813563571321
       },
       "isLocked": false,
       "linkedName": "Red TV Flower Back"
     },
     {
       "anchor": {
-        "x": 1.524,
-        "y": 3.048
+        "x": 1.491999586600089,
+        "y": 3.137813563571321
       },
       "prevControl": {
-        "x": 1.2616332040451048,
-        "y": 2.997052899417742
+        "x": 1.3717034366835967,
+        "y": 2.918658740865389
+      },
+      "nextControl": {
+        "x": 1.629902197794007,
+        "y": 3.3890437345108553
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 1.6002,
+        "y": 3.3655
+      },
+      "prevControl": {
+        "x": 1.5022538792914983,
+        "y": 3.1173049781885025
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": "Red TV Shoot1"
+      "linkedName": "Red TV Start"
     }
   ],
   "rotationTargets": [],

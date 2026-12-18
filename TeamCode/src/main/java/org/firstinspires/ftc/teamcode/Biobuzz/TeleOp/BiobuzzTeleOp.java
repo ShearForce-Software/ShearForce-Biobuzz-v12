@@ -534,6 +534,7 @@ public class BiobuzzTeleOp extends OpMode {
 
     @Override
     public void stop() {
+        shooter.setPollenPosition();
         // Stop background color sensor thread safely
         if (transfer != null) {
             transfer.stopColorSensorThread();

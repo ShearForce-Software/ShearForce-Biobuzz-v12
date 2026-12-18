@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 0.47633042737023507,
-        "y": 2.384826369941144
+        "y": 2.3848263699411443
       },
       "isLocked": false,
       "linkedName": "Red Audience Ready to Park"
@@ -42,13 +42,13 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "reversed": false,
   "folder": "Biobuzz",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 180.0
   },
   "useDefaultConstraints": true
 }
