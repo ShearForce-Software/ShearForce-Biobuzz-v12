@@ -21,6 +21,12 @@
           "data": {
             "commands": [
               {
+                "type": "named",
+                "data": {
+                  "name": "intakeIn"
+                }
+              },
+              {
                 "type": "path",
                 "data": {
                   "pathName": "Audience Start to Garden"
@@ -46,6 +52,18 @@
           "type": "named",
           "data": {
             "name": "shootAll"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "intakeOff"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
           }
         },
         {

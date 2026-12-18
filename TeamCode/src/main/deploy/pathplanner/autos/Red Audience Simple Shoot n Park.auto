@@ -1,0 +1,31 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Red Audience Shoot fast"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shootAll"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "Red Audience Fast to Park"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "Biobuzz",
+  "choreoAuto": false
+}
