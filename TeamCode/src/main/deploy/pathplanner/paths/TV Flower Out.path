@@ -4,12 +4,12 @@
     {
       "anchor": {
         "x": 1.19634,
-        "y": 3.3147
+        "y": 3.3
       },
       "prevControl": null,
       "nextControl": {
         "x": 1.4174513801711082,
-        "y": 3.1980391344159163
+        "y": 3.183339134415917
       },
       "isLocked": false,
       "linkedName": "Red TV Flower In"

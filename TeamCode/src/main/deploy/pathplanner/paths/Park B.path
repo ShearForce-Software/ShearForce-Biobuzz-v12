@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 0.47633042737023507,
-        "y": 3.5647
+        "x": 0.47169746380483885,
+        "y": 2.871201953594673
       },
       "isLocked": false,
       "linkedName": "Red TV Ready to Park"
@@ -41,7 +41,7 @@
     "unlimited": false
   },
   "goalEndState": {
-    "velocity": 0,
+    "velocity": 0.0,
     "rotation": 0.0
   },
   "reversed": false,

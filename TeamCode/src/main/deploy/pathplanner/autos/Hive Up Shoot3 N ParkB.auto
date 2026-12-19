@@ -32,7 +32,7 @@
         {
           "type": "wait",
           "data": {
-            "waitTime": 0.5
+            "waitTime": 1.0
           }
         },
         {
@@ -42,13 +42,19 @@
           }
         },
         {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
+          }
+        },
+        {
           "type": "parallel",
           "data": {
             "commands": [
               {
                 "type": "named",
                 "data": {
-                  "name": "Intake on"
+                  "name": "intakeOn"
                 }
               },
               {
@@ -58,6 +64,12 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 3.0
           }
         },
         {
@@ -82,7 +94,25 @@
         {
           "type": "named",
           "data": {
+            "name": "spinUp"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
             "name": "shootAll"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
           }
         },
         {
@@ -92,7 +122,7 @@
               {
                 "type": "named",
                 "data": {
-                  "name": "Intake on"
+                  "name": "intakeOn"
                 }
               },
               {
@@ -117,6 +147,12 @@
           }
         },
         {
+          "type": "wait",
+          "data": {
+            "waitTime": 3.0
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "TV Flower Out"
@@ -126,12 +162,6 @@
           "type": "parallel",
           "data": {
             "commands": [
-              {
-                "type": "named",
-                "data": {
-                  "name": "intakeOff"
-                }
-              },
               {
                 "type": "named",
                 "data": {
@@ -150,7 +180,31 @@
         {
           "type": "named",
           "data": {
+            "name": "intakeOff"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "spinUp"
+          }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
             "name": "shootAll"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
           }
         },
         {

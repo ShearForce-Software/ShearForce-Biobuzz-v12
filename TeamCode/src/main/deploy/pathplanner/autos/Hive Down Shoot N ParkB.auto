@@ -42,6 +42,18 @@
           }
         },
         {
+          "type": "wait",
+          "data": {
+            "waitTime": 0.5
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "stopFlywheels"
+          }
+        },
+        {
           "type": "path",
           "data": {
             "pathName": "TV Start to Park B Ready"

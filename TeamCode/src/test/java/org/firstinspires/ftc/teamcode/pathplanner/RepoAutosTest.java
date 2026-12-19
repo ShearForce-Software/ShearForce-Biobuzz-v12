@@ -18,9 +18,9 @@ public class RepoAutosTest {
 
     /** The names ExampleSolversAuto and ExampleIvyAuto register. Add yours here when you register one. */
     private static final List<String> NAMES = Arrays.asList(
-            "intakeIn", "intakeOut", "intakeStop", "intakeHold", "spinUp", "shootAll", "spinDown",
+            "intakeIn", "intakeOn", "intakeOut", "intakeStop", "intakeHold", "spinUp", "startFlywheels", "shootAll", "spinDown",
             "intakeOff", "depollinatorDown", "depollinatorUp", "stopTransfer", "stopFlywheels",
-            "setPollen", "setNectar", "hoodDefault", "setPose");
+            "setPollen", "setNectar", "hoodDefault", "setPose", "storePose");
     private static final List<String> CONDITIONS = Arrays.asList("ifIntakeLoaded", "ifIntakeEmpty");
 
     /** The same names as the robot, with each command just its name. */

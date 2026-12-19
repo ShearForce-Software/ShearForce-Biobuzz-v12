@@ -48,8 +48,8 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(-1.8438074907918616);
-        c.yPodOffset.set(-6.227528729776697);
+        c.xPodOffset.set(-4.777002710057056);
+        c.yPodOffset.set(-4.569302356149269);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
@@ -59,34 +59,27 @@ public class Constants {
     /** Paste the lines of the lambda AutoTune's Foresight procedure prints in here. */
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.46724682479479623);
-                Controller secondaryTranslationalForward = Controller.proportional(0.172635216696578);
-                Controller primaryTranslationalLateral = Controller.proportional(0.7347128583293242);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.27145676926354506);
+                Controller primaryTranslationalForward = Controller.proportional(0.3595529943096631);
+                Controller secondaryTranslationalForward = Controller.proportional(0.13284522396446993);
+                Controller primaryTranslationalLateral = Controller.proportional(0.6243399896100333);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.23067694348913578);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.014264126872993894));
-                c.brake.set(Controller.proportionalFeedforward(0.01212450784204481));
+                c.coast.set(Controller.proportionalFeedforward(0.013003463045902294));
+                c.brake.set(Controller.proportionalFeedforward(0.011052943589016949));
 
-                c.headingFeedback.set(Controller.proportional(7.081779175288553));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.068541097618011, 0.004164019812075558));
+                c.headingFeedback.set(Controller.proportional(6.672926507323485));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.05914374556864102, 0.00626772722988358));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.12955625416175826, 0.09511931609283304));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0010919195770702956, 0.0014769928642632255));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.1272161758705126, 0.08191595497324933));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0013516829038356293, 0.0017000526215579829));
 
-                c.maxAchievableForwardVelocity.set(70.687295746683);
-                c.maxAchievableStrafeVelocity.set(55.44299219755076);
-                c.naturalForwardDeceleration.set(29.307438672207233);
-                c.naturalStrafeDeceleration.set(66.67799513455195);
-
-                // --- End-of-Path Position & Heading Hold Tuning (Eliminates Twitching) ---
-                c.holdPointTranslationalScaling.set(0.25); // Reduces aggressive translational corrections when holding position
-                c.holdPointHeadingScaling.set(0.20);      // Reduces aggressive heading corrections when holding position
-                c.maxBrakingPower.set(0.15);               // Limits max power during end-of-path braking/holding
-                c.translationalDeviationTolerance.set(1.0); // Opens up position tolerance window (1.0 inch)
-                c.headingDeviationTolerance.set(Math.toRadians(2.0)); // Opens up heading tolerance window (~2.0°)
+                c.maxAchievableForwardVelocity.set(71.42544983469277);
+                c.maxAchievableStrafeVelocity.set(56.688069325158395);
+                c.naturalForwardDeceleration.set(27.75193384726675);
+                c.naturalStrafeDeceleration.set(65.10563913142484);
             }
     );
 
