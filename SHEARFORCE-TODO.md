@@ -4,17 +4,6 @@ This file tracks the upcoming software tasks.
 
 *Check off ✅ items as they are completed and tested on the robot.*
 
-## PRACTICE SCHEDULE PLAN
-- 5:30pm - 6:30pm - DRIVE PRACTICE Focused
-- 6:30pm - 8:00pm - Software Testing and AUTO Focused
-- 8:00pm - 9:00pm - DRIVE PRACTICE Focused
-
-## BEFORE NEXT MEET
-- [ ] Update Cheat Sheet (remove non-working functions)
-- [ ] Create updated strategy sheets from Turtle files for all available AUTOs
-- [ ] Reverify auto routes working
-- [ ] Make sure laptops loaded with latest code
-
 ## 🚀 Drive System, TeleOp, and Auto Routing 🚀
 - [✅] Update biobuzz.xml with actual locations things are plugged in
 - [✅] Tune new BIOBUZZ robot for PedroPathing
@@ -34,20 +23,27 @@ This file tracks the upcoming software tasks.
 - [✅] (Mary) Test and verify teleOp knows the correct alliance after autonomous
 - [✅] (Shrey and Carlos) Re-run Pedro Calibration
 - [✅] Verify Red/Blue Alliance switch button working again (G1: share + circle)
-- [ ] **Run foresight TUNER again**
+- [✅] Run foresight TUNER again
 - [✅] Verify we know how to use the deploy autos (without a reboot) method
-- [ ] **Verify / Fix field-centric drive controls to not be backward after autonomous run**
-- [ ] **FIX / Verify target steering button (G1: square) working**
-- [ ] **Verify PathPlanning Blue stores the position correctly for teleop**
-- [ ] Create MVP routes to shoot 4 balls and park in the new PathPlanner tool
-- [ ] **Fix the names of the drive motors in the config file to be same as Pedro defaults**
+- [✅] Verify PathPlanning Blue stores the position correctly for teleop
+- [✅] Create MVP routes to shoot 4 balls and park in the new PathPlanner tool
+- [✅] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
+- [✅] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
+- [✅] Add position update storage to stop method so that TeleOp always starts with correct position even when have to kill an auto early.
+- [✅] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
+- [ ] **Fix Hive Up Shoot3-n-ParkB to always shoot 3 times and to not hoard pollen**
+  - Need to set out-take on when leaving garden or flower
+  - Need to raise the depollinator in parallel to leaving the flower (might need a tiny wait)
+  - Maybe need longer wait after spin up the flywheels before shooting
+  - Maybe need a small wait after shooting before shutting down flywheels?
+  - Maybe need to set out-take on whenever shoot-All called after first shoot?  Need to verify out-take automatically turns off by transfer update logic
+- [ ] **Assess and discuss Pedro Tuning changes to achieve no jitter**
+- [ ] Verify field-centric drive controls to not be backward after autonomous run
+- [ ] FIX / Verify target steering button (G1: square) working
+- [ ] Fix the names of the drive motors in the config file to be same as Pedro defaults
 - [ ] Make all auto routes start from the same position
-- [ ] Make all auto parking routes enter parking zone from the side instead of straight in (to push alliance partner to the side if needed, not into the wall)
-- [ ] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
 - [ ] Create alternate parking routines for main autos (park on TV half of parking zone even though started on Audience side of the field to work with alliance partners with limited auto options)
 - [ ] Make all auto parking finish with de-pollinator facing away from the wall so if power drop the de-pollinator doesn't fall and touch the wall (removing leave points) 
-- [ ] Add position update storage to stop method so that TeleOp always starts with correct position even when have to kill an auto early.
-- [ ] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
 - [ ] Create Full Plan 1 RED - Audience route
 - [ ] Create Full Plan 1 RED - TV side route
 - [ ] Create Full Plan 2 RED - Audience route
@@ -66,8 +62,7 @@ This file tracks the upcoming software tasks.
   - [✅] (Carlos) Test intake gate servos
   - [✅] (Mary) Verify ramp sensors working to detect difference between Nectar versus Pollen
   - [✅] Tune intake velocity to be minimal needed to reduce battery drain
-  - [✅] (Gianna) **Add amp load telemetry for intake motor, then collect amp data for different speeds**
-  - [ ] Add motor current monitoring and Jam / Stall protection to the IntakeSubsystem.update() method to automatically stop the intake and alert the driver if a stall/jam is detected.
+  - [✅] (Gianna) Add amp load telemetry for intake motor, then collect amp data for different speeds
   
 - **Transfer Subsystem**
   - [✅] Update color sensor logic to not update while the transfer subsystem is running (stop false arm detects)
@@ -81,9 +76,8 @@ This file tracks the upcoming software tasks.
   - [✅] (Shrey and Gianna) Re-verify / fix transfer color sensors working and reporting correct ball counts when transfer stopped
   - [✅] (Mary) Fix / Verify transfer color sensors correctly identify Yellow, Red, or Blue
   - [✅] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
-  - [ ] (Mary) Fix color sensor logic to not check for "enough light"
-  - [ ] Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4
-  - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
+  - [✅] (Mary) Fix color sensor logic to not check for "enough light"
+  - [ ] **Test Intake/Transfer Logic, see if fixed to not allow over control**
     
 
 - **SHOOTER Subsystem**
@@ -92,16 +86,17 @@ This file tracks the upcoming software tasks.
   - [✅] (Carlos) Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java
   - [✅] (Carlos) Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java
   - [✅] Tune shooter pollen servo position
-  - [ ] (Carlos) **Tune shooter nectar servo position**
+  - [✅] Tune shooter nectar servo position
+  - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
+  - [ ] **Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4**
+  - [ ] **Consider setting out-take on everytime shoot-all/shoot-1 is called**
   - [ ] **Determine best velocities and hood angles for several distances**
     - Update default values in ShooterConfig.java with these values 
+      - DOCUMENT this in a table and be sure to include in the log
+  - [ ] Implement curve algorithm for auto setting shooting speeds and hood angles based on distance to active target
     - See if can determine an optimum "curve" algorithm to use for shooting based on distance
       - https://mycurvefit.com/
       - Reference: https://www.youtube.com/watch?v=Ap1lBywv00M (aprilTag distance algorithm but relevant method for creating curve algorithm)
-      - DOCUMENT this in a table and be sure to include in the log
-  - [ ] Implement curve algorithm for auto setting shooting speeds and hood angles based on distance to active target
-  - [ ] Implement flywheel jam and stall protections
-    - Add velocity disparity monitoring (Math.abs(leftVel - rightVel) > THRESHOLD) and motor current monitoring (motor.getCurrent(CurrentUnit.AMPS)) in ShooterSubsystem.update() to automatically stop flywheels and alert the driver if a stall/jam is detected.
 
 - **Turret Subsystem**
   - [ ] Integrate turret rotation motor and controls

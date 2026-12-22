@@ -251,6 +251,9 @@ public class TransferSubsystem {
             if (!IsBusy()) {
                 isManualOverrideActive = false;
             }
+            if (getBallCount() > 4) {
+                intake.reverse();
+            }
             return; // Suppress auto-transfer during manual operation
         }
 
@@ -264,29 +267,31 @@ public class TransferSubsystem {
             // if intake is turned on (bringing in new balls)
             if (intake.getVelocity() > 0) {
                 // if transfer is not already in progress
-                if (!IsBusy()) {
+                if (!isAdvancingSlot) {
                     // if a ball is in the bottom slot
                     if (isSlotOccupied(SENSOR_BOTTOM_FRONT)) {
                         // if intake is already full then we are controlling too many balls!!!
                         if (isFull()) {
-                            StowBalls();
+                            //StowBalls();
                             // spit out any extra balls
                             intake.reverse();
                         } else {
                             Load1Ball();
                         }
                     } else if (isFull()) {
-                        StowBalls();
+                        //StowBalls();
                         // spit out anything else not being detected yet
                         intake.reverse();
                     }
+                } else if (getBallCount() > 4) {
+                    intake.reverse();
                 }
                 // else if out-taking and velocity has reached at least 80% of target velocity and no more extra balls are being detected
             } else if ((intake.getVelocity() < -intake.targetVelocityTicks * 0.8) &&
                     !(isRampFrontBallPresent() || isRampBackBallPresent())) {
                 // assume it is safe to turn off the intake subsystem
                 intake.turnOff();
-             }
+            }
         }
     }
 

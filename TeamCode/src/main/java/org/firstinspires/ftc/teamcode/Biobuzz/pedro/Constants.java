@@ -80,8 +80,26 @@ public class Constants {
                 c.maxAchievableStrafeVelocity.set(56.688069325158395);
                 c.naturalForwardDeceleration.set(27.75193384726675);
                 c.naturalStrafeDeceleration.set(65.10563913142484);
+
+                ShearForceCustomForesigntConfigs(c);
             }
     );
+
+    /**
+     * Extra custom config values not normally set by the AutoTune process.
+     */
+    public static void ShearForceCustomForesigntConfigs(ForesightConfig c) {
+        // Add your custom configuration overrides here
+
+        // --- End-of-Path Position & Heading Hold Tuning (Eliminates Twitching) ---
+        c.holdPointTranslationalScaling.set(0.25); // Reduces aggressive translational corrections when holding position
+        c.holdPointHeadingScaling.set(0.20);      // Reduces aggressive heading corrections when holding position
+        c.maxBrakingPower.set(0.15);               // Limits max power during end-of-path braking/holding
+        c.translationalDeviationTolerance.set(1.0); // Opens up position tolerance window (1.0 inch)
+        c.headingDeviationTolerance.set(Math.toRadians(2.0)); // Opens up heading tolerance window (~2.0°)
+
+    }
+
 
     public static PinpointLocalizer localizer(HardwareMap hardwareMap) {
         return new PinpointLocalizer(hardwareMap, localizerConfig);
