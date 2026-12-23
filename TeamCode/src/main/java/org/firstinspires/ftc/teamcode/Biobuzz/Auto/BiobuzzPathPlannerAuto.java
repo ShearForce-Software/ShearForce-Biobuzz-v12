@@ -53,10 +53,16 @@ public class BiobuzzPathPlannerAuto extends IvyPathPlannerOpMode {
                 .register("setPollen", shooter::setPollenPositionCommand)
                 .register("setNectar", shooter::setNectarPositionCommand)
                 .register("hoodDefault", shooter::hoodDefaultPositionCommand)
+                .register("intakeOut", intake::reverseCommand)
                 .register("storePose", () -> Commands.instant(() -> MatchConfig.currentPose = follower.pose()));
     }
 
     @Override
+
+
+
+
+
     public void start() {
         super.start();
         MatchConfig.allianceColor = red ? MatchConfig.AllianceColor.RED : MatchConfig.AllianceColor.BLUE;

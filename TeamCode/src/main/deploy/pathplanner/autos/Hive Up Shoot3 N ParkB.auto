@@ -42,12 +42,6 @@
           }
         },
         {
-          "type": "named",
-          "data": {
-            "name": "stopFlywheels"
-          }
-        },
-        {
           "type": "parallel",
           "data": {
             "commands": [
@@ -94,25 +88,7 @@
         {
           "type": "named",
           "data": {
-            "name": "spinUp"
-          }
-        },
-        {
-          "type": "wait",
-          "data": {
-            "waitTime": 0.5
-          }
-        },
-        {
-          "type": "named",
-          "data": {
             "name": "shootAll"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "stopFlywheels"
           }
         },
         {
@@ -153,9 +129,9 @@
           }
         },
         {
-          "type": "path",
+          "type": "named",
           "data": {
-            "pathName": "TV Flower Out"
+            "name": "intakeOff"
           }
         },
         {
@@ -163,36 +139,43 @@
           "data": {
             "commands": [
               {
-                "type": "named",
+                "type": "path",
                 "data": {
-                  "name": "depollinatorUp"
+                  "pathName": "TV Flower Out"
                 }
               },
               {
-                "type": "path",
+                "type": "sequential",
                 "data": {
-                  "pathName": "TV Flower Out to TV Start"
+                  "commands": [
+                    {
+                      "type": "wait",
+                      "data": {
+                        "waitTime": 0.25
+                      }
+                    },
+                    {
+                      "type": "named",
+                      "data": {
+                        "name": "depollinatorUp"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "named",
+                "data": {
+                  "name": "intakeOut"
                 }
               }
             ]
           }
         },
         {
-          "type": "named",
+          "type": "path",
           "data": {
-            "name": "intakeOff"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "spinUp"
-          }
-        },
-        {
-          "type": "wait",
-          "data": {
-            "waitTime": 0.5
+            "pathName": "TV Flower Out to TV Start"
           }
         },
         {
