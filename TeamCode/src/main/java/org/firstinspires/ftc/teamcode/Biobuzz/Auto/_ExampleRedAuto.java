@@ -55,8 +55,8 @@ public class _ExampleRedAuto extends LinearOpMode {
         // Instantiate Pedro Follower and Subsystems
         follower = Constants.createFollower(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake, shooter);
         CameraSubsystem camera = new CameraSubsystem(hardwareMap);
 
         ElapsedTime matchTimer = new ElapsedTime();

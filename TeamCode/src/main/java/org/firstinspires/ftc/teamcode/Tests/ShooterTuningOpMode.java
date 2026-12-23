@@ -80,7 +80,7 @@ public class ShooterTuningOpMode extends LinearOpMode {
 
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake, shooter);
 
         telemetry.addLine("=== Shooter PIDF & Transfer Tuner ===");
         telemetry.addLine("Open http://192.168.43.1:8080/dash");

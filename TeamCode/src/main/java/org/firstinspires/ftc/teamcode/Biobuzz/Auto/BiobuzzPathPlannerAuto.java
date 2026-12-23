@@ -33,8 +33,9 @@ public class BiobuzzPathPlannerAuto extends IvyPathPlannerOpMode {
     @Override
     protected void registerCommands(NamedCommands<Command> commands) {
         intake = new IntakeSubsystem(hardwareMap);
-        transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);
+        transfer = new TransferSubsystem(hardwareMap, intake, shooter);
+
         //camera = new CameraSubsystem(hardwareMap);
 
         // Query camera control bounds and apply settings

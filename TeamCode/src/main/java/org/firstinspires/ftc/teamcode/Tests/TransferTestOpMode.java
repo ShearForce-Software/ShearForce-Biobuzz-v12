@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem.BallColor;
@@ -43,7 +44,8 @@ public class TransferTestOpMode extends LinearOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        ShooterSubsystem shooterSubsystem = new ShooterSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake, shooterSubsystem);
         ElapsedTime colorUpdateTimer = new ElapsedTime();
 
         telemetry.addLine("=== Transfer Subsystem Test ===");

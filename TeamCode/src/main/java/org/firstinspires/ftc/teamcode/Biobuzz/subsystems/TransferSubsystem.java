@@ -124,13 +124,15 @@ public class TransferSubsystem {
     private final ElapsedTime pidTimer = new ElapsedTime();
 
     private final IntakeSubsystem intake;
+    private ShooterSubsystem shooter;
 
     // Background Color Sensor Thread
     private Thread colorSensorThread = null;
     private volatile boolean colorSensorThreadRunning = false;
 
-    public TransferSubsystem(HardwareMap hardwareMap, IntakeSubsystem intakeSubsystem) {
+    public TransferSubsystem(HardwareMap hardwareMap, IntakeSubsystem intakeSubsystem, ShooterSubsystem shooterSubsystem) {
         intake = intakeSubsystem;
+        shooter = shooterSubsystem;
 
         // Continuous Rotation Servo
         transferServo = hardwareMap.get(CRServo.class, TransferConfig.SERVO_NAME);
@@ -193,6 +195,7 @@ public class TransferSubsystem {
         updateTransferPositionAndVelocity();
         updateAutoTransferLogic();
         updateRamp();
+        autoSquish();
     }
     private boolean isWrongColor(BallColor color) {
         boolean returnValue = false;
@@ -245,6 +248,15 @@ public class TransferSubsystem {
         }
     }
 
+    private void autoSquish(){
+        if(TransferConfig.AUTO_SQUISH) {
+        if ((detectSensorColor(SENSOR_TOP) == BallColor.RED) || (detectSensorColor(SENSOR_TOP) == BallColor.BLUE)) {
+                shooter.setNectarPosition();
+            } else {
+                shooter.setPollenPosition();
+            }
+        }
+    }
     private void updateAutoTransferLogic() {
         // Clear manual override state once movement has finished and settled
         if (isManualOverrideActive) {
@@ -541,7 +553,6 @@ public class TransferSubsystem {
             cachedBallColor[i] = BallColor.NONE;
         }
     }
-
     public boolean isRotating() {
         double power = 0.0;
         try {
@@ -791,6 +802,34 @@ public class TransferSubsystem {
     public boolean isEmpty() {
         return getBallCount() == 0;
     }
+
+    /**
+     * Checks if all balls currently held in the transfer ring are of the same color.
+     * Evaluates valid recognized ball colors (RED, BLUE, YELLOW) across all 4 transfer slots.
+     * Returns true if 0 or 1 ball is present, or if all present recognized balls share the exact same color.
+     * Returns false if there are balls of mixed recognized colors (e.g., RED and YELLOW) in the transfer ring.
+     *
+     * @return true if all balls in the transfer are the same color (or if transfer is empty).
+     */
+    public boolean areAllBallsSameColor() {
+        BallColor firstColor = null;
+
+        for (int i = 0; i <= SENSOR_BOTTOM_FRONT; i++) {
+            BallColor color = detectSensorColor(i);
+
+            // Only evaluate valid recognized ball colors (RED, BLUE, YELLOW)
+            if (color == BallColor.RED || color == BallColor.BLUE || color == BallColor.YELLOW) {
+                if (firstColor == null) {
+                    firstColor = color;
+                } else if (color != firstColor) {
+                    return false; // Found two different valid ball colors in the transfer
+                }
+            }
+        }
+        return true;
+    }
+
+
 
     // --- Intake Ramp Sensor Convenience Methods (Delegated to Stored Variables) ---
 

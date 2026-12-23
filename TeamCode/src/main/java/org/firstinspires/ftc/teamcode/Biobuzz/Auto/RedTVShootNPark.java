@@ -48,7 +48,7 @@ public class RedTVShootNPark extends LinearOpMode {
         follower = Constants.createFollower(hardwareMap);
         ShooterSubsystem shooter = new ShooterSubsystem(hardwareMap);
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake, shooter);
 
         ElapsedTime matchTimer = new ElapsedTime();
 

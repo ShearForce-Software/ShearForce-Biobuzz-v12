@@ -76,6 +76,8 @@ public class TransferConfig {
 
     public static boolean AUTO_TRANSFER = true;
 
+    public static boolean AUTO_SQUISH = true;
+
     // Private constructor prevents instantiation
     private TransferConfig() {}
 }

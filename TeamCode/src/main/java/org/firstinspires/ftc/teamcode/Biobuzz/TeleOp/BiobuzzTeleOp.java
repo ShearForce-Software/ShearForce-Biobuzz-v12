@@ -75,8 +75,9 @@ public class BiobuzzTeleOp extends OpMode {
         // Instantiate Subsystems
         follower = Constants.createFollower(hardwareMap);
         intake = new IntakeSubsystem(hardwareMap);
-        transfer = new TransferSubsystem(hardwareMap, intake);
         shooter = new ShooterSubsystem(hardwareMap);
+        transfer = new TransferSubsystem(hardwareMap, intake, shooter);
+
         //camera = new CameraSubsystem(hardwareMap);
 
         frontLeftDrive = hardwareMap.get(DcMotor.class, "leftFront_leftOdometry");
@@ -271,7 +272,9 @@ public class BiobuzzTeleOp extends OpMode {
                 MatchConfig.allianceColor = MatchConfig.AllianceColor.RED;
             }
         }
-
+        if (gamepad1.crossWasPressed() && gamepad1.share) {
+            TransferConfig.AUTO_SQUISH = !TransferConfig.AUTO_SQUISH;
+        }
         // =========================================================================
         // GAMEPAD 2: OPERATOR MECHANISM CONTROLS
         // =========================================================================
@@ -293,7 +296,11 @@ public class BiobuzzTeleOp extends OpMode {
 
         // SHOOT BALLS (Left Bumper = Shoot All, Left Trigger = Shoot 1 Ball)
         if (gamepad2.leftBumperWasPressed()) {
-            transfer.ShootAllBalls();
+            if (transfer.areAllBallsSameColor()) {
+                transfer.ShootAllBalls();
+            } else {
+                transfer.Shoot1Ball();
+            }
         } else if (gamepad2.leftTriggerWasPressed()) {
             transfer.Shoot1Ball();
         }
@@ -475,6 +482,7 @@ public class BiobuzzTeleOp extends OpMode {
                 intakeOn ? "ON" : "OFF", intake.getVelocity(), intake.getCurrentAmps()));
         telemetry.addData("Transfer System", String.format(Locale.US, "Power: %.2f | Raw Ticks: %.0f ",
                 transfer.getPower(), transfer.getRawTicks()));
+        telemetry.addData("Transfer Uniform Color", transfer.areAllBallsSameColor() ? "YES (SAME COLOR / EMPTY)" : "NO (MIXED LOAD)");
         telemetry.addData("AUTO TRANSFER", TransferConfig.AUTO_TRANSFER ? "ENABLED" : "DISABLED");
 
         // --- Color & Distance Sensors ---

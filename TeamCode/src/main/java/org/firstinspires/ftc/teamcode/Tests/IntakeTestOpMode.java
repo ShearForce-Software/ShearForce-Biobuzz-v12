@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem.BallColor;
 
@@ -37,7 +38,8 @@ public class IntakeTestOpMode extends LinearOpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         IntakeSubsystem intakeSubsystem = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transferSubsystem = new TransferSubsystem(hardwareMap, intakeSubsystem);
+        ShooterSubsystem shooterSubsystem = new ShooterSubsystem(hardwareMap);
+        TransferSubsystem transferSubsystem = new TransferSubsystem(hardwareMap, intakeSubsystem, shooterSubsystem);
         ElapsedTime colorUpdateTimer = new ElapsedTime();
 
         telemetry.addLine("=== Intake Subsystem Test ===");

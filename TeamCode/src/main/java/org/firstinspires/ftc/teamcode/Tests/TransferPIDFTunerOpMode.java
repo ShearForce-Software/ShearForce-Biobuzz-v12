@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
 
@@ -73,7 +74,8 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
         TransferConfig.AUTO_TRANSFER = false;
 
         IntakeSubsystem intake = new IntakeSubsystem(hardwareMap);
-        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake);
+        ShooterSubsystem shooterSubsystem = new ShooterSubsystem(hardwareMap);
+        TransferSubsystem transfer = new TransferSubsystem(hardwareMap, intake, shooterSubsystem);
 
         telemetry.addLine("=== Transfer Slot PIDF Tuner ===");
         telemetry.addLine("Press PLAY to start interactive slot & PIDF tuning.");
