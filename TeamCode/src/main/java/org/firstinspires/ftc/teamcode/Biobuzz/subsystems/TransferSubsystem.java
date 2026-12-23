@@ -68,9 +68,6 @@ public class TransferSubsystem {
 
     public enum TransferControlState {
         IDLE,
-        MANUAL,
-        VELOCITY_CONTROL,  // High-speed forward shooting PIDF
-        PREDICTIVE_INTAKE,  // Predictive reverse indexing for empty slot
         POSITION_PIDF      // Closed-loop PIDF positioning to exact target ticks/slots
     }
 
@@ -317,21 +314,6 @@ public class TransferSubsystem {
         double currentVelocity = getVelocityTicksPerSec();
 
         switch (controlState) {
-            case VELOCITY_CONTROL: {
-                double velError = targetVelocityTicksPerSec - currentVelocity;
-                velIntegralSum += velError * dt;
-                double velDerivative = (velError - lastVelError) / dt;
-                lastVelError = velError;
-
-                double fTerm = TransferConfig.VELOCITY_F * targetVelocityTicksPerSec;
-                double pTerm = TransferConfig.VELOCITY_P * velError;
-                double iTerm = TransferConfig.VELOCITY_I * velIntegralSum;
-                double dTerm = TransferConfig.VELOCITY_D * velDerivative;
-
-                double outputPower = fTerm + pTerm + iTerm + dTerm;
-                setPower(Range.clip(outputPower, -1.0, 1.0));
-                break;
-            }
 
             case POSITION_PIDF: {
                 double posError = targetPositionTicks - currentTicks;
@@ -362,35 +344,7 @@ public class TransferSubsystem {
                 break;
             }
 
-            case PREDICTIVE_INTAKE: {
-                double remainingTicks = targetPositionTicks - currentTicks;
-                double stoppingDistanceTicks = (currentVelocity * currentVelocity) / (2.0 * TransferConfig.MAX_DECEL_TICKS_PER_SEC2);
-
-                // Dual settling condition (Position error <= 25.0 ticks AND velocity <= 50.0 ticks/sec)
-                // this logic requires the target disc to be within target tolerance AND moving slowly before declaring completion
-                if (Math.abs(remainingTicks) <= 25.0 && Math.abs(currentVelocity) <= 50.0) {
-                    stop();
-                    controlState = TransferControlState.IDLE;
-                } else if (Math.abs(remainingTicks) <= Math.abs(stoppingDistanceTicks)) {
-                    double posError = targetPositionTicks - currentTicks;
-                    posIntegralSum += posError * dt;
-                    if (Math.abs(posError) < 15.0) posIntegralSum = 0.0;
-
-                    double pTerm = TransferConfig.POSITION_P * posError;
-                    double iTerm = TransferConfig.POSITION_I * posIntegralSum;
-                    double dTerm = -TransferConfig.POSITION_D * currentVelocity;
-                    double fTerm = Math.signum(posError) * TransferConfig.POSITION_F;
-
-                    double outputPower = pTerm + iTerm + dTerm + fTerm;
-                    setPower(Range.clip(outputPower, -1.0, 1.0));
-                } else {
-                    setPower(TransferConfig.REVERSE_POWER);
-                }
-                break;
-            }
-
             case IDLE:
-            case MANUAL:
             default:
                 break;
         }
@@ -401,7 +355,7 @@ public class TransferSubsystem {
      * This is the ONLY method permitted to make direct hardware access calls to the physical color sensors.
      */
     public void UpdateColorSensors() {
-        boolean transferRotating = isRotating() || isAdvancingSlot;
+        boolean transferRotating = isAdvancingSlot;  // isRotating() || isAdvancingSlot;
 
         if (transferRotating) {
             colorSensorDataValid = false;
@@ -533,11 +487,11 @@ public class TransferSubsystem {
     // --- Servo Control Methods ---
 
     public void setPower(double power) {
-        if (Math.abs(power) > 0.01 && controlState != TransferControlState.VELOCITY_CONTROL
+       /* if (Math.abs(power) > 0.01 && controlState != TransferControlState.VELOCITY_CONTROL
                 && controlState != TransferControlState.PREDICTIVE_INTAKE
                 && controlState != TransferControlState.POSITION_PIDF) {
             controlState = TransferControlState.MANUAL;
-        }
+        } */
         transferServo.setPower(power);
     }
 
@@ -580,19 +534,11 @@ public class TransferSubsystem {
      * @param numberOfSlots Number of slots to rotate (e.g. 1.0, 0.5, -1.0).
      */
     public void rotateSlotsPIDF(double numberOfSlots) {
-        double currentTicks = getRawTicks();
-        double currentSlot = currentTicks / TransferConfig.TICKS_PER_SLOT;
-        double targetSlot = Math.round(currentSlot) + numberOfSlots;
-        setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
-
-        /*
         this.isAdvancingSlot = true;
-        double baseTicks = (controlState == TransferControlState.POSITION_PIDF) ? targetPositionTicks : getRawTicks();
-        double baseSlot = Math.round(baseTicks / TransferConfig.TICKS_PER_SLOT);
-        double targetSlot = baseSlot + numberOfSlots;
+        double currentTicks = getRawTicks();
+        double currentSlot = Math.round(currentTicks / TransferConfig.TICKS_PER_SLOT);
+        double targetSlot = currentSlot + numberOfSlots;
         setTargetTicksPIDF(targetSlot * TransferConfig.TICKS_PER_SLOT);
-
-         */
     }
 
     /**

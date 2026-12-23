@@ -2,13 +2,17 @@ package org.firstinspires.ftc.teamcode.Tests;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.Utility;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferConfig;
 import org.firstinspires.ftc.teamcode.Biobuzz.subsystems.TransferSubsystem;
+
+import java.util.List;
 
 /**
  * Interactive Slot-Based PIDF Tuner OpMode for the TransferSubsystem.
@@ -65,10 +69,19 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
     private int activeParamIndex = 0;
     private final PIDFParameter[] parameters = PIDFParameter.values();
 
+    // Timers
+    private final ElapsedTime telemetryUpdateTimer = new ElapsedTime();
+
     @Override
     public void runOpMode() throws InterruptedException {
         // Wrap Driver Station and Dashboard telemetry together
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        // Enable bulk caching on all REV Lynx modules (AUTO mode) to match TeleOp timing behavior
+        List<LynxModule> allModules = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule module : allModules) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
 
         // Temporarily disable auto-transfer logic during PIDF tuning to isolate pure slot movements
         TransferConfig.AUTO_TRANSFER = false;
@@ -90,6 +103,7 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
+        telemetryUpdateTimer.reset();
 
         while (opModeIsActive()) {
 
@@ -105,17 +119,17 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
             // --- Trigger PIDF Slot Movement Commands ---
 
             // Cross (A): Rotate Forward by selected slot increment
-            if (gamepad1.crossWasPressed() || gamepad1.aWasPressed()) {
+            if (gamepad1.crossWasPressed()) {
                 transfer.rotateSlotsPIDF(currentSlotIncrement);
             }
 
             // Triangle (Y): Rotate Reverse by selected slot increment
-            if (gamepad1.triangleWasPressed() || gamepad1.yWasPressed()) {
+            if (gamepad1.triangleWasPressed()) {
                 transfer.rotateSlotsPIDF(-currentSlotIncrement);
             }
 
             // Circle (B): Emergency Stop
-            if (gamepad1.circleWasPressed() || gamepad1.bWasPressed()) {
+            if (gamepad1.circleWasPressed()) {
                 transfer.stop();
             }
 
@@ -127,7 +141,7 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
             // --- PIDF Parameter Selection & Tuning ---
 
             // Square (X): Cycle active PIDF parameter
-            if (gamepad1.squareWasPressed() || gamepad1.xWasPressed()) {
+            if (gamepad1.squareWasPressed()) {
                 activeParamIndex = (activeParamIndex + 1) % parameters.length;
             }
 
@@ -151,58 +165,61 @@ public class TransferPIDFTunerOpMode extends LinearOpMode {
             // Execute subsystem update loop (runs PIDF calculations + sensor queries)
             transfer.update();
 
-            // --- Driver Station Telemetry Display ---
+            // --- Driver Station Telemetry Display (Rate limited to 10 Hz / 100 ms interval) ---
+            if (telemetryUpdateTimer.milliseconds() >= 100) {
+                telemetryUpdateTimer.reset();
 
-            double targetTicks = transfer.getTargetPositionTicks();
-            double currentTicks = transfer.getRawTicks();
-            double posError = transfer.getPositionError();
-            double errorDegrees = (posError / TransferConfig.TICKS_PER_REV) * 360.0;
-            double targetTicksIncrement = currentSlotIncrement * TransferConfig.TICKS_PER_SLOT;
+                double targetTicks = transfer.getTargetPositionTicks();
+                double currentTicks = transfer.getRawTicks();
+                double posError = transfer.getPositionError();
+                double errorDegrees = (posError / TransferConfig.TICKS_PER_REV) * 360.0;
+                double targetTicksIncrement = currentSlotIncrement * TransferConfig.TICKS_PER_SLOT;
 
-            telemetry.addLine("=== Transfer Slot PIDF Tuner ===");
-            telemetry.addData("State", transfer.getControlState());
-            telemetry.addData(">>> Active Parameter <<<", "%s [Value: %.6f]", activeParam.displayName, getPIDFParameterValue(activeParam));
-            telemetry.addData("Step Size (D-Pad L/R)", "%.5f", step);
+                telemetry.addLine("=== Transfer Slot PIDF Tuner ===");
+                telemetry.addData("State", transfer.getControlState());
+                telemetry.addData(">>> Active Parameter <<<", "%s [Value: %.6f]", activeParam.displayName, getPIDFParameterValue(activeParam));
+                telemetry.addData("Step Size (D-Pad L/R)", "%.5f", step);
 
-            telemetry.addLine("-------------------------------------------------");
-            telemetry.addLine("=== Slot Increment & Position Target ===");
-            telemetry.addData("Slot Increment (LB/RB)", "%.2f slots (%.0f ticks / %.1f deg)",
-                    currentSlotIncrement, targetTicksIncrement, currentSlotIncrement * 90.0);
-            telemetry.addData("Target / Actual Position", "Target: %.0f | Actual: %.0f ticks", targetTicks, currentTicks);
-            telemetry.addData("Position Error", "%.1f ticks (%.2f deg)", posError, errorDegrees);
+                telemetry.addLine("-------------------------------------------------");
+                telemetry.addLine("=== Slot Increment & Position Target ===");
+                telemetry.addData("Slot Increment (LB/RB)", "%.2f slots (%.0f ticks / %.1f deg)",
+                        currentSlotIncrement, targetTicksIncrement, currentSlotIncrement * 90.0);
+                telemetry.addData("Target / Actual Position", "Target: %.0f | Actual: %.0f ticks", targetTicks, currentTicks);
+                telemetry.addData("Position Error", "%.1f ticks (%.2f deg)", posError, errorDegrees);
 
-            telemetry.addLine("-------------------------------------------------");
-            telemetry.addLine("=== Servo & Encoder Status ===");
-            telemetry.addData("Servo Power", "%.3f", transfer.getPower());
-            telemetry.addData("Velocity", "%.1f ticks/s (%.1f RPM)", transfer.getVelocityTicksPerSec(), transfer.getVelocityRPM());
-            telemetry.addData("Encoder Rotations", "%.3f rev (%.1f deg)", transfer.getRotations(), transfer.getDegrees());
+                telemetry.addLine("-------------------------------------------------");
+                telemetry.addLine("=== Servo & Encoder Status ===");
+                telemetry.addData("Servo Power", "%.3f", transfer.getPower());
+                telemetry.addData("Velocity", "%.1f ticks/s (%.1f RPM)", transfer.getVelocityTicksPerSec(), transfer.getVelocityRPM());
+                telemetry.addData("Encoder Rotations", "%.3f rev (%.1f deg)", transfer.getRotations(), transfer.getDegrees());
 
-            telemetry.addLine("-------------------------------------------------");
-            telemetry.addLine("=== Individual PIDF Values ===");
-            telemetry.addData("POSITION_P", "%.6f %s", TransferConfig.POSITION_P, activeParam == PIDFParameter.POSITION_P ? " <-- EDITING" : "");
-            telemetry.addData("POSITION_I", "%.6f %s", TransferConfig.POSITION_I, activeParam == PIDFParameter.POSITION_I ? " <-- EDITING" : "");
-            telemetry.addData("POSITION_D", "%.6f %s", TransferConfig.POSITION_D, activeParam == PIDFParameter.POSITION_D ? " <-- EDITING" : "");
-            telemetry.addData("POSITION_F", "%.6f %s", TransferConfig.POSITION_F, activeParam == PIDFParameter.POSITION_F ? " <-- EDITING" : "");
-            telemetry.addData("VELOCITY_F", "%.6f %s", TransferConfig.VELOCITY_F, activeParam == PIDFParameter.VELOCITY_F ? " <-- EDITING" : "");
-            telemetry.addData("MAX_DECEL", "%.1f ticks/s² %s", TransferConfig.MAX_DECEL_TICKS_PER_SEC2, activeParam == PIDFParameter.MAX_DECEL ? " <-- EDITING" : "");
+                telemetry.addLine("-------------------------------------------------");
+                telemetry.addLine("=== Individual PIDF Values ===");
+                telemetry.addData("POSITION_P", "%.6f %s", TransferConfig.POSITION_P, activeParam == PIDFParameter.POSITION_P ? " <-- EDITING" : "");
+                telemetry.addData("POSITION_I", "%.6f %s", TransferConfig.POSITION_I, activeParam == PIDFParameter.POSITION_I ? " <-- EDITING" : "");
+                telemetry.addData("POSITION_D", "%.6f %s", TransferConfig.POSITION_D, activeParam == PIDFParameter.POSITION_D ? " <-- EDITING" : "");
+                telemetry.addData("POSITION_F", "%.6f %s", TransferConfig.POSITION_F, activeParam == PIDFParameter.POSITION_F ? " <-- EDITING" : "");
+                telemetry.addData("VELOCITY_F", "%.6f %s", TransferConfig.VELOCITY_F, activeParam == PIDFParameter.VELOCITY_F ? " <-- EDITING" : "");
+                telemetry.addData("MAX_DECEL", "%.1f ticks/s² %s", TransferConfig.MAX_DECEL_TICKS_PER_SEC2, activeParam == PIDFParameter.MAX_DECEL ? " <-- EDITING" : "");
 
-            telemetry.addLine("-------------------------------------------------");
-            telemetry.addLine("=== Slot Occupancy ===");
-            telemetry.addData("Ball Count / Status", "%d / 4 [%s]", transfer.getBallCount(), transfer.isFull() ? "FULL" : (transfer.isEmpty() ? "EMPTY" : "PARTIAL"));
-            telemetry.addData("Nearest Empty Slot", transfer.findNearestEmptySlot());
+                telemetry.addLine("-------------------------------------------------");
+                telemetry.addLine("=== Slot Occupancy ===");
+                telemetry.addData("Ball Count / Status", "%d / 4 [%s]", transfer.getBallCount(), transfer.isFull() ? "FULL" : (transfer.isEmpty() ? "EMPTY" : "PARTIAL"));
+                telemetry.addData("Nearest Empty Slot", transfer.findNearestEmptySlot());
 
-            telemetry.addLine("-------------------------------------------------");
-            telemetry.addLine("=== PS4 Controller Controls ===");
-            telemetry.addLine("Cross (A): Rotate Forward by Slot Increment");
-            telemetry.addLine("Triangle (Y): Rotate Reverse by Slot Increment");
-            telemetry.addLine("Circle (B): Emergency Stop Servo");
-            telemetry.addLine("LB / RB: Decrease / Increase Slot Increment");
-            telemetry.addLine("Square (X): Cycle Active PIDF Parameter");
-            telemetry.addLine("D-Pad Up/Down: Increase/Decrease Active Parameter");
-            telemetry.addLine("D-Pad Left/Right: Decrease/Increase Step Size");
-            telemetry.addLine("L3 Button: Reset Encoder Count to 0");
+                telemetry.addLine("-------------------------------------------------");
+                telemetry.addLine("=== PS4 Controller Controls ===");
+                telemetry.addLine("Cross (A): Rotate Forward by Slot Increment");
+                telemetry.addLine("Triangle (Y): Rotate Reverse by Slot Increment");
+                telemetry.addLine("Circle (B): Emergency Stop Servo");
+                telemetry.addLine("LB / RB: Decrease / Increase Slot Increment");
+                telemetry.addLine("Square (X): Cycle Active PIDF Parameter");
+                telemetry.addLine("D-Pad Up/Down: Increase/Decrease Active Parameter");
+                telemetry.addLine("D-Pad Left/Right: Decrease/Increase Step Size");
+                telemetry.addLine("L3 Button: Reset Encoder Count to 0");
 
-            telemetry.update();
+                telemetry.update();
+            }
         }
 
         transfer.stop();

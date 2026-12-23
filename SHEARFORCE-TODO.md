@@ -31,13 +31,7 @@ This file tracks the upcoming software tasks.
 - [✅] Fix all auto parking positions to only use a small portion of parking zone, we don't need half the zone leave that space for teams with less precise robots
 - [✅] Add position update storage to stop method so that TeleOp always starts with correct position even when have to kill an auto early.
 - [✅] Create MVP++ routes to shoot 4 balls and intake from garden or flower then shoot again and park
-- [ ] **Fix Hive Up Shoot3-n-ParkB to always shoot 3 times and to not hoard pollen**
-  - Need to set out-take on when leaving garden or flower
-  - Need to raise the depollinator in parallel to leaving the flower (might need a tiny wait)
-  - Maybe need longer wait after spin up the flywheels before shooting
-  - Maybe need a small wait after shooting before shutting down flywheels?
-  - Maybe need to set out-take on whenever shoot-All called after first shoot?  Need to verify out-take automatically turns off by transfer update logic
-- [ ] **Assess and discuss Pedro Tuning changes to achieve no jitter**
+- [✅] Fix Hive Up Shoot3-n-ParkB to always shoot 3 times and to not hoard pollen
 - [ ] Verify field-centric drive controls to not be backward after autonomous run
 - [ ] FIX / Verify target steering button (G1: square) working
 - [ ] Fix the names of the drive motors in the config file to be same as Pedro defaults
@@ -78,6 +72,11 @@ This file tracks the upcoming software tasks.
   - [✅] (Mary) Verify left/right color sensor configuration file has been corrected (was backward)
   - [✅] (Mary) Fix color sensor logic to not check for "enough light"
   - [ ] **Test Intake/Transfer Logic, see if fixed to not allow over control**
+  - [ ] **Fix Transfer Logic to align with slots**
+    - Retest PIDF Transfer Tuner, I added bulk HW calls, might be what it needs to work again
+    - If tuner still not working, consider turning on ColorSensorThread like BiobuzzTeleOp does 
+    - Mechanical team is considering adding a magnetic sensor on the arms, if they go forward with that then will need to write code to use it
+  - [ ] **Test and fix anything preventing color sensors from updating everytime the transfer stops moving**
     
 
 - **SHOOTER Subsystem**
@@ -87,8 +86,8 @@ This file tracks the upcoming software tasks.
   - [✅] (Carlos) Find a default hood angle that works for the auto wall spot, update SHOOTER_HOOD_DEFAULT in ShooterConfig.java
   - [✅] Tune shooter pollen servo position
   - [✅] Tune shooter nectar servo position
-  - [ ] **Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (right slot?)**
-  - [ ] **Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4**
+  - [✅] Add logic to auto switch Nectar/Pollen servo to the correct position based on ball color in next slot (top slot)
+  - [✅] Add logic to only shoot 1 ball if in a mixed load situation even though user pressed shoot-4
   - [ ] **Consider setting out-take on everytime shoot-all/shoot-1 is called**
   - [ ] **Determine best velocities and hood angles for several distances**
     - Update default values in ShooterConfig.java with these values 

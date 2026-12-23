@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
  * OpMode extends one of those and says which PathPlanner auto folder is its own and which named
  * commands it has.
  *
- * INIT: X = blue, B = red; D-pad left / right picks the auto. The chosen auto is built straight away,
+ * INIT: Square = Blue, Circle = Red; D-pad left / right picks the auto. The chosen auto is built straight away,
  * so a problem shows on the Driver Hub during INIT, not at PLAY, and an auto with a problem never runs.
  * One auto serves both alliances: one drawn on the other alliance's half runs turned 180 degrees
  * about the field's centre (PathPlannerPaths.FIELD_CENTER_IN).
@@ -84,14 +84,14 @@ public abstract class PathPlannerOpMode<C> extends OpMode {
 
     @Override
     public void init_loop() {
-        if (gamepad1.xWasPressed() && red) { red = false; load(); }
-        if (gamepad1.bWasPressed() && !red) { red = true; load(); }
+        if (gamepad1.squareWasPressed() && red) { red = false; load(); }
+        if (gamepad1.circleWasPressed() && !red) { red = true; load(); }
         if (!autos.isEmpty()) {
             if (gamepad1.dpadRightWasPressed()) { chosen = (chosen + 1) % autos.size(); load(); }
             if (gamepad1.dpadLeftWasPressed())  { chosen = (chosen + autos.size() - 1) % autos.size(); load(); }
         }
 
-        telemetry.addData("Alliance", "%s   (X = blue, B = red)", red ? "RED" : "BLUE");
+        telemetry.addData("Alliance", "%s   (Square = Blue, Circle = Red)", red ? "RED" : "BLUE");
         telemetry.addLine("--- Auto (D-pad left / right) ---");
         for (int i = 0; i < autos.size(); i++) telemetry.addLine((i == chosen ? "> " : "   ") + autos.get(i));
         if (auto == null) {
