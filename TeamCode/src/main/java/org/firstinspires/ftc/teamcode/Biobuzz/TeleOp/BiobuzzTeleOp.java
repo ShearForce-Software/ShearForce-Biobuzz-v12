@@ -64,6 +64,12 @@ public class BiobuzzTeleOp extends OpMode {
     private final ElapsedTime telemetryUpdateTimer = new ElapsedTime();
     private final ElapsedTime visionCorrectionTimer = new ElapsedTime();
     private final ElapsedTime hiveUpdateTimer = new ElapsedTime();
+    private final ElapsedTime magnetAlignTimer = new ElapsedTime();
+
+    // Magnet Alignment State Machine
+    private enum MagnetAlignState { IDLE, FORWARD_SEARCH, REVERSE_FINE }
+    private MagnetAlignState magnetAlignState = MagnetAlignState.IDLE;
+    private boolean magnetCleared = false;
 
     private DcMotor frontLeftDrive = null;
     private DcMotor backLeftDrive = null;
@@ -275,6 +281,42 @@ public class BiobuzzTeleOp extends OpMode {
         if (gamepad1.crossWasPressed() && gamepad1.share) {
             TransferConfig.AUTO_SQUISH = !TransferConfig.AUTO_SQUISH;
         }
+/*
+        // Spin transfer to align with magnet when Right Bumper is pressed
+        if (gamepad1.rightBumperWasPressed()) {
+            transfer.disableColorSensors(); // Temporarily disable I2C color sensors to maximize precision
+            transfer.setPower(0.15); // Step 1: Search forward
+            magnetAlignState = MagnetAlignState.FORWARD_SEARCH;
+        }
+
+        // Magnet Alignment 2-Step Precision Logic (Forward search -> Reverse slow fine-align -> Final Stop)
+        switch (magnetAlignState) {
+            case FORWARD_SEARCH:
+                if (transfer.isMagnetDetected()) {
+                    transfer.setPower(-0.05); // Step 2: Reverse slowly back onto magnet
+                    magnetCleared = false; // Reset cleared flag for reverse pass
+                    magnetAlignState = MagnetAlignState.REVERSE_FINE;
+                }
+                break;
+
+            case REVERSE_FINE:
+                // 1. Wait until magnet leaves sensor as disc coasts forward & starts reversing
+                if (!transfer.isMagnetDetected()) {
+                    magnetCleared = true;
+                }
+                // 2. The INSTANT magnet touches sensor coming backward -> stop immediately!
+                if (magnetCleared && transfer.isMagnetDetected()) {
+                    transfer.stop(); // Step 3: Final stop perfectly aligned on the magnet!
+                    transfer.enableColorSensors();
+                    magnetAlignState = MagnetAlignState.IDLE;
+                }
+                break;
+
+            case IDLE:
+            default:
+                break;
+        }
+        */
         // =========================================================================
         // GAMEPAD 2: OPERATOR MECHANISM CONTROLS
         // =========================================================================
@@ -482,6 +524,7 @@ public class BiobuzzTeleOp extends OpMode {
                 intakeOn ? "ON" : "OFF", intake.getVelocity(), intake.getCurrentAmps()));
         telemetry.addData("Transfer System", String.format(Locale.US, "Power: %.2f | Raw Ticks: %.0f ",
                 transfer.getPower(), transfer.getRawTicks()));
+        telemetry.addData("Magnet Sensor", transfer.isMagnetDetected() ? "MAGNET DETECTED (ALIGNED)" : "No Magnet");
         telemetry.addData("Transfer Uniform Color", transfer.areAllBallsSameColor() ? "YES (SAME COLOR / EMPTY)" : "NO (MIXED LOAD)");
         telemetry.addData("AUTO TRANSFER", TransferConfig.AUTO_TRANSFER ? "ENABLED" : "DISABLED");
 

@@ -21,6 +21,8 @@ public class TransferConfig {
     public static String COLOR_SENSOR_RAMP_BACK_NAME = "intakeColorRampBack";
     public static String COLOR_SENSOR_RAMP_FRONT_NAME = "intakeColorRampFront";
 
+    public static String MAGNET_SENSOR_NAME = "magnetSensor";
+
     // Servo Power Constants
     public static double FORWARD_POWER = 0.5;
     public static double REVERSE_POWER = -0.09;

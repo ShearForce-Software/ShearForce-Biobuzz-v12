@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Biobuzz.subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitUntil;
 import static com.pedropathing.ivy.groups.Groups.sequential;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -83,6 +84,7 @@ public class TransferSubsystem {
 
     private final Servo frontGateServo;
     private final Servo backGateServo;
+    private final TouchSensor magnetSensor;
     private final DcMotorEx encoderMotor;
 
     // Physical hardware sensors (queried ONLY in UpdateColorSensors)
@@ -126,6 +128,7 @@ public class TransferSubsystem {
     // Background Color Sensor Thread
     private Thread colorSensorThread = null;
     private volatile boolean colorSensorThreadRunning = false;
+    private volatile boolean colorSensorsEnabled = true;
 
     public TransferSubsystem(HardwareMap hardwareMap, IntakeSubsystem intakeSubsystem, ShooterSubsystem shooterSubsystem) {
         intake = intakeSubsystem;
@@ -140,6 +143,8 @@ public class TransferSubsystem {
 
         // Position Servo for Back Gate
         backGateServo = hardwareMap.get(Servo.class, TransferConfig.BACK_GATE_SERVO);
+        // Magnetic TouchSensor for Slot Alignment
+        magnetSensor = hardwareMap.get(TouchSensor.class, TransferConfig.MAGNET_SENSOR_NAME);
 
         // REV Through Bore Encoder plugged into a Control/Expansion Hub motor encoder port
         encoderMotor = hardwareMap.get(DcMotorEx.class, TransferConfig.ENCODER_NAME);
@@ -355,6 +360,10 @@ public class TransferSubsystem {
      * This is the ONLY method permitted to make direct hardware access calls to the physical color sensors.
      */
     public void UpdateColorSensors() {
+        if (!colorSensorsEnabled) {
+            return; // Skip all I2C color sensor queries when disabled
+        }
+
         boolean transferRotating = isAdvancingSlot;  // isRotating() || isAdvancingSlot;
 
         if (transferRotating) {
@@ -501,6 +510,7 @@ public class TransferSubsystem {
         setPower(TransferConfig.STOP_POWER);
         colorSensorDataValid = false;
         postStopCooldownTimer.reset();
+        enableColorSensors(); // Fail-safe: Always re-enable color sensors whenever transfer stops
         // Clear cached transfer sensor detections upon stopping to prevent stale auto-transfer triggers
         for (int i = 0; i <= SENSOR_BOTTOM_FRONT; i++) {
             cachedBallPresent[i] = false;
@@ -822,6 +832,13 @@ public class TransferSubsystem {
         return getRampBallCount() > 0;
     }
 
+    /**
+     * Returns true if the magnetic sensor detects the magnet (slot alignment point).
+     */
+    public boolean isMagnetDetected() {
+        return magnetSensor != null && magnetSensor.isPressed();
+    }
+
     // --- Ivy Command Generators ---
 
 
@@ -888,6 +905,27 @@ public class TransferSubsystem {
             colorSensorThread.interrupt();
             colorSensorThread = null;
         }
+    }
+
+    /**
+     * Temporarily disables all I2C color sensor queries to maximize CPU loop speed (e.g. for high-speed magnet alignment).
+     */
+    public void disableColorSensors() {
+        colorSensorsEnabled = false;
+    }
+
+    /**
+     * Re-enables I2C color sensor queries.
+     */
+    public void enableColorSensors() {
+        colorSensorsEnabled = true;
+    }
+
+    /**
+     * Returns true if color sensor queries are enabled.
+     */
+    public boolean areColorSensorsEnabled() {
+        return colorSensorsEnabled;
     }
     // --- Front Gate Servo Control Methods ---
     public void openFrontGate() {
